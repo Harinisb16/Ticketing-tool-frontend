@@ -1,0 +1,22 @@
+@import "../UserManagement/UserManagement.scss"; // Optional: reuse base styles
+
+.sprint-management {
+  @extend .user-management;
+
+  .sprint-table {
+    @extend .user-table;
+
+    th,
+    td {
+      font-size: 13px;
+    }
+
+    input,
+    select {
+      width: 100%;
+      padding: 6px;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+    }
+  }
+}

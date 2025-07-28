@@ -1,0 +1,119 @@
+// login.scss
+
+$primary-bg: rgba(0, 172, 193, 0.25);
+$secondary-bg: rgba(103, 58, 183, 0.25);
+$overlay-bg: rgba(0, 0, 0, 0.55);
+$white-translucent: rgba(255, 255, 255, 0.25);
+$blur-bg: rgba(255, 255, 255, 0.2);
+$blur-bg-hover: rgba(255, 255, 255, 0.3);
+
+.login-bg {
+  position: relative;
+  background: url('/src/assets/bg.jpg') no-repeat center center fixed;
+
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  .overlay {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: $overlay-bg;
+    z-index: 0;
+  }
+
+  .login-card {
+    position: relative;
+    z-index: 1;
+    background: linear-gradient(135deg, $primary-bg, $secondary-bg);
+    border: 1px solid $white-translucent;
+    backdrop-filter: blur(16px);
+    padding: 1.5rem;
+    border-radius: 1.5rem;
+    width: 100%;
+    max-width: 400px;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.45);
+    text-align: center;
+    color: #fff;
+    animation: fadeIn 0.6s ease-in-out;
+
+ 
+
+    .login-title {
+      font-size: 1.9rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+    }
+
+    .login-subtext {
+      font-size: 0.95rem;
+      color: #e0e0e0;
+      margin-bottom: 1.5rem;
+    }
+
+    .login-input {
+         width: 91%;
+      padding: 0.8rem 1rem;
+      margin-bottom: 1.3rem;
+      border: none;
+      border-radius: 0.5rem;
+      font-size: 1rem;
+      background: $blur-bg;
+      color: #fff;
+      transition: background 0.3s ease;
+
+      &::placeholder {
+        color: #ccc;
+      }
+
+      &:focus {
+        outline: none;
+        background-color: $blur-bg-hover;
+      }
+    }
+
+    .login-button {
+      width: 100%;
+      padding: 0.75rem;
+      border: none;
+      border-radius: 0.5rem;
+      background: linear-gradient(to right, #0ea5e9, #8b5cf6);
+      font-weight: 600;
+      color: #fff;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: background 0.3s ease-in-out;
+
+      &:hover {
+        background: linear-gradient(to right, #8b5cf6, #0ea5e9);
+      }
+    }
+
+    .login-note {
+      font-size: 0.88rem;
+      color: #f0f0f0;
+      margin-top: 1.2rem;
+      line-height: 1.6;
+      background-color: rgba(255, 255, 255, 0.1);
+      padding: 0.75rem;
+      border-radius: 0.5rem;
+    }
+       .login-logo {
+      width: 70px;
+      margin-bottom: 1rem;
+    }
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(25px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

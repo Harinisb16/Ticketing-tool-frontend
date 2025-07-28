@@ -1,0 +1,173 @@
+.ticket-dashboard {
+  padding: 1rem;
+
+  .topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+
+    h2 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: bold;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+
+      .search-box {
+        display: flex;
+        align-items: center;
+        border: 1px solid #ccc;
+        border-radius: 6px;
+        padding: 0.4rem 0.6rem;
+
+        input {
+          border: none;
+          outline: none;
+          margin-left: 0.5rem;
+        }
+      }
+
+      .add-user-btn {
+        background-color: #3182ce;
+        color: white;
+        border: none;
+        border-radius: 5px;
+        padding: 0.5rem 1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 14px;
+        cursor: pointer;
+
+        &:hover {
+          background-color: #2563eb;
+        }
+      }
+    }
+  }
+
+  .user-group {
+    background-color: #f9f9f9;
+    margin-bottom: 1rem;
+    border-radius: 8px;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+
+    .user-header {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.8rem 1rem;
+      background-color: #edf2f7;
+      font-weight: 600;
+      font-size: 14px;
+      border-radius: 8px 8px 0 0;
+      cursor: pointer;
+
+      .user-name {
+        flex-grow: 1;
+      }
+
+      .item-count {
+        font-size: 12px;
+        color: #666;
+      }
+    }
+
+    .ticket-table {
+      width: 100%;
+      border-collapse: collapse;
+
+      th,
+      td {
+        padding: 0.75rem;
+        font-size: 13px;
+        text-align: left;
+        border-bottom: 1px solid #ddd;
+        vertical-align: top;
+      }
+
+      th {
+        background-color: #f1f1f1;
+        font-weight: 700;
+        color: #333;
+      }
+
+      .status {
+        font-weight: 600;
+
+        &.status-open {
+          color: #ef4444;
+        }
+
+        &.status-progress {
+          color: #f59e0b;
+        }
+
+        &.status-closed {
+          color: #10b981;
+        }
+      }
+
+      a {
+        color: #2563eb;
+        text-decoration: underline;
+      }
+
+      .play-icon {
+        color: #007bff;
+        font-size: 14px;
+      }
+
+      .edit-btn,
+      .delete-btn {
+        background: none;
+        border: none;
+        cursor: pointer;
+        margin-right: 5px;
+        font-size: 14px;
+
+        &.edit-btn {
+          color: #28a745;
+        }
+
+        &.delete-btn {
+          color: #dc3545;
+        }
+      }
+
+      .btn-icon {
+        background-color: white;
+        border: none;
+        padding: 4px 6px;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 14px;
+
+        &.icon-edit,
+        &.icon-delete,
+        &.save-btn,
+        &.cancel-btn {
+          color: #000000;
+        }
+
+        &:hover {
+          background-color: #f1f1f1;
+        }
+      }
+
+      .child-ticket-row {
+        background-color: #f9f9f9;
+        font-style: italic;
+
+        td {
+          padding-left: 1.5rem;
+        }
+      }
+    }
+  }
+}

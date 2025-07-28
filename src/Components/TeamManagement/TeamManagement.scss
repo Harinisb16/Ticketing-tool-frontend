@@ -1,0 +1,182 @@
+.team-management {
+  padding: 1rem;
+  color: #333;
+  font-size: 13px;
+   
+  .topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #f9fafb;
+    padding: 1rem;
+    height: 54px;
+        margin-top: -21px;
+    border-radius: 10px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+
+    h2 {
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+
+      .add-button {
+        background-color: #3b82f6;
+        color: white;
+        padding: 0.5rem 1rem;
+        border: none;
+        border-radius: 6px;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        cursor: pointer;
+
+        &:hover {
+          background-color: #2563eb;
+        }
+      }
+    }
+  }
+.add-team-btn {
+        cursor: pointer;
+    height: 34px;
+    // border-radius: 25px;
+   background-color: #2563eb;
+    color: white;
+    border: none;
+}
+  .section-title {
+    font-weight: 600;
+    margin: 1rem 0;
+    font-size: 16px;
+  }
+
+  .team-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #fff;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+
+    th,
+    td {
+      padding: 1rem;
+      text-align: left;
+    }
+
+    th {
+      font-size: 12px;
+      font-weight: 800;
+      color: #666;
+      border-bottom: 2px solid #dee2e6;
+      background-color: #e9ecef;
+    }
+
+    tr:not(:last-child) {
+      border-bottom: 1px solid #e5e7eb;
+      
+    }
+
+    tr:hover {
+      background-color: #f1f5f9;
+    }
+
+    .action-buttons {
+      display: flex;
+      gap: 0.25rem;
+
+      .btn-icon {
+        border: none;
+        background-color: white;
+        padding: 6px;
+        border-radius: 8px;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        transition: background-color 0.2s ease, transform 0.2s ease;
+
+        svg {
+          font-size: 14px;
+          color: #555;
+        }
+
+        &:hover {
+          background-color: #f1f1f1;
+          transform: scale(1.05);
+        }
+
+        &:active {
+          transform: scale(0.98);
+        }
+
+        &.save-btn svg {
+          color: #16a34a; // green
+        }
+
+        &.cancel-btn svg {
+          color: #dc2626; // red
+        }
+
+        &.icon-edit svg {
+          color: #3b82f6; // blue
+        }
+
+        &.icon-delete svg {
+          color: #f87171; // light red
+        }
+      }
+    }
+  }
+
+  .pagination {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    margin-top: 1rem;
+
+    button {
+      padding: 0.4rem 0.7rem;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      background: white;
+      cursor: pointer;
+
+      &.active {
+        background-color: #3b82f6;
+        color: white;
+        border-color: #3b82f6;
+      }
+
+      &:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+    }
+  }
+
+  .save-btn,
+  .cancel-btn {
+    margin-right: 6px;
+    padding: 0.4rem 0.8rem;
+    border-radius: 5px;
+    font-size: 12px;
+    border: none;
+    cursor: pointer;
+  }
+
+  .save-btn {
+    background-color: #16a34a;
+    color: white;
+  }
+
+  .cancel-btn {
+    background-color: #f87171;
+    color: white;
+  }
+}

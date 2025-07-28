@@ -1,0 +1,41 @@
+/* HeaderLayout.scss */
+.header {
+  background: white;
+  height: 45px;
+  display: flex;
+  justify-content: space-between;
+  padding: 0 20px;
+  align-items: center;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  transition: all 0.3s ease; // Smooth transition
+
+  .menu-icon {
+    background: none;
+    border: none;
+    font-size: 24px;
+    cursor: pointer;
+  }
+
+  .search-input {
+        border: 1px solid #ccc;
+    border-radius: 8px;
+    padding: 8px 12px;
+    margin-left: -608px;
+    font-size: 13px;
+    width: 20%;
+}
+  
+
+  .icons {
+    display: flex;
+    gap: 20px;
+    align-items: center;
+
+    img {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+    }
+  }
+}

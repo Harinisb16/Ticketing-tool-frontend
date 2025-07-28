@@ -1,0 +1,67 @@
+// SidebarLayout.scss
+.sidebar {
+      width: 216px;
+      font-size: 13px;
+  background: white;
+  padding: 1rem;
+  height: 100vh;
+  position: fixed;
+  box-shadow: 2px 0 5px rgba(0, 0, 0, 0.05);
+  transition: all 0.3s ease;
+
+  .logo img {
+       width: 91%;
+    height: 60px;
+        margin-top: -11px;
+    // margin-bottom: 1rem;
+  }
+
+  nav {
+    p {
+      font-size: 12px;
+      color: #888;
+   
+          margin-top: 10px;
+    }
+
+    ul {
+      list-style: none;
+      padding: 0;
+
+      li {
+        padding: 10px 0;
+        color: #333;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+
+        &:hover {
+          background-color: #f5f5f5;
+          border-radius: 8px;
+        }
+
+        a {
+          text-decoration: none;
+          color: inherit;
+        }
+
+        &.submenu-toggle {
+          justify-content: space-between;
+          span {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+          }
+        }
+
+        .submenu {
+          padding-left: 20px;
+          li {
+            font-size: 14px;
+          }
+        }
+      }
+    }
+  }
+}
