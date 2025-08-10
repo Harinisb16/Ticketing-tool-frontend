@@ -1,0 +1,257 @@
+.ticket-modal {
+  padding: 20px;
+  background: white;
+  border-radius: 8px;
+width: 123%;
+  
+    max-width: 1010px;
+  margin: 20px auto;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+.p-4 {
+    padding: 1.5rem !important;
+}
+  &-header {
+    border-bottom: 1px solid #ddd;
+    padding-bottom: 15px;
+
+    .epic-tag {
+      font-weight: bold;
+      color: #0052cc;
+      margin-right: 10px;
+    }
+
+    .issue-id {
+      background: #e0e0e0;
+      padding: 2px 6px;
+      border-radius: 3px;
+      font-size: 12px;
+    }
+
+    .issue-title {
+      font-size: 13px;
+      margin: 10px 0;
+    }
+
+    .action-buttons {
+      display: flex;
+      gap: 10px;
+      font-size: 13px;
+
+      button {
+        background: #f4f5f7;
+        border: none;
+        padding: 6px 10px;
+        border-radius: 4px;
+        cursor: pointer;
+      }
+      .submit {
+     margin: 0;
+    font-family: inherit;
+    font-size: inherit;
+    padding: 5px;
+    font-weight: 600;
+    width: 100px;
+    border: none;
+    background: #0052cc;
+    line-height: inherit;
+}
+    }
+  }
+
+  &-content {
+  display: flex;
+  align-items: flex-start;
+  gap: 30px;
+  }
+     .submit {
+     margin: 0;
+    font-family: inherit;
+    font-size: inherit;
+    padding: 5px;
+    font-weight: 600;
+    width: 100px;
+    border: none;
+    background: #0052cc;
+    color: white;
+    line-height: inherit;
+}
+  .left-panel {
+  flex: 3;
+  
+
+    .description-box textarea {
+      width: 100%;
+      height: 80px;
+      margin-top: 8px;
+      font-size: 13px;
+      border-radius: 4px;
+      padding: 8px;
+      border: 1px solid #ccc;
+    }
+    label{
+          font-size: 14px; 
+    }
+    .title{
+      font-size: 13px;
+    }
+
+    .activity {
+      margin-top: 20px;
+
+      .activity-tabs {
+        display: flex;
+        gap: 10px;
+        font-size: 13px;
+
+        button {
+          padding: 6px 12px;
+          border: none;
+          background: #ebecf0;
+          border-radius: 3px;
+          cursor: pointer;
+
+          &.active {
+            background: #dfe1e6;
+          }
+        }
+      }
+
+      .comment-box {
+        display: flex;
+        align-items: center;
+        margin-top: 15px;
+        gap: 10px;
+
+        img {
+          width: 30px;
+          height: 30px;
+          border-radius: 50%;
+        }
+
+        input {
+          flex: 1;
+          padding: 8px;
+          border-radius: 4px;
+          border: 1px solid #ccc;
+        }
+      }
+
+      .pro-tip {
+        font-size: 12px;
+        margin-top: 5px;
+        color: gray;
+      }
+    }
+  }
+
+  // .right-panel {
+  //   // flex: 2;
+  //   // background: #f4f5f7;
+  //   // padding: 15px;
+  //   // border-radius: 6px;
+  //   // font-size: 13px;
+  //   flex: 2;
+  //   background: #f4f5f7;
+  //   padding: 26px;
+  //   margin-left: 562px;
+  //   border-radius: 6px;
+  //   margin-top: -56px;
+  //   font-size: 13px;
+
+.right-panel {
+  flex: 1; /* fixed side panel */
+  background: #f4f5f7;
+  padding: 26px;
+  border-radius: 6px;
+  font-size: 13px;
+  position: sticky; /* stays in place when scrolling */
+  top: 20px;
+
+    .text-area{
+        width: 470px;
+    }
+    .status-dropdown select {
+      width: 100%;
+      padding: 8px;
+      margin-bottom: 15px;
+    }
+
+    .pinned-fields,
+    .details {
+      margin-bottom: 15px;
+
+      strong {
+        display: block;
+        margin-bottom: 5px;
+        font-size: 13px;
+      }
+
+      p {
+        margin: 5px 0;
+        font-size: 13px;
+      }
+
+      select {
+        width: 100%;
+        padding: 6px;
+        margin-top: 4px;
+        border-radius: 4px;
+        border: 1px solid #ccc;
+        font-size: 14px;
+      }
+
+      a {
+        margin-left: 5px;
+        font-size: 12px;
+        color: blue;
+        cursor: pointer;
+      }
+.submit {
+      border-radius: 0;
+    color: black;
+    background-color: #cfcfcf;
+    padding: 8px;
+    outline: none;
+    border: none;
+    font-weight: bold;
+    border-radius: 30px;
+}
+      small {
+        color: gray;
+        font-size: 12px;
+      }
+    }
+  }
+  .placeholder-text {
+  color: #888;
+
+  font-size: 13px;
+}
+
+.filled-text {
+  color: #222;
+}
+.description-box {
+  display: flex;
+  flex-direction: column; /* stack label above textarea */
+  margin-bottom: 12px;
+
+  .description-label {
+    font-weight: 600;
+    font-size: 14px;
+    margin-bottom: 6px;
+  }
+
+  .description-textarea {
+    width: 50%;
+    min-height: 80px;
+    resize: vertical; /* let user adjust height */
+    padding: 8px;
+    font-size: 13px;
+    border-radius: 4px;
+    border: 1px solid #ccc;
+  }
+}
+
+
+}

@@ -37,3 +37,26 @@ export interface TeamForm {
   project: Project; 
   users: User[];
 }
+
+
+
+
+export interface TeamUser {
+  id: number;
+  username: string;
+}
+
+export interface CreatedTeam {
+  id: number;
+  teamName: string;
+  users: TeamUser[];
+}
+
+export interface CreateTeamWithUsersPayload {
+  teamName: string;
+  userIds: number[];
+}
+
+export interface CreateTeamResponse {
+  team: CreatedTeam;
+}

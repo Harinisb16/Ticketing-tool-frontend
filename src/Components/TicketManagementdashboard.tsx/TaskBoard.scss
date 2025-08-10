@@ -1,0 +1,117 @@
+.task-board {
+  display: flex;
+  flex-direction: column;
+  // padding: 1.5rem;
+  background: #f9f9fb;
+}
+
+.task-board-columns {
+  display: flex;
+  gap: 1.5rem;
+  overflow-x: auto;
+  padding-bottom: 1rem;
+}
+
+.task-column {
+  background-color: #ffffff;
+  padding: 1rem;
+  border-radius: 12px;
+  min-width: 320px;
+  max-height: 85vh;
+  overflow-y: auto;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+  transition: background-color 0.3s ease;
+
+  h5 {
+    color: #333;
+    margin-bottom: 1rem;
+    text-align: center;
+    font-size: 15px;
+    border-bottom: 2px solid #e1e1e1;
+    padding-bottom: 0.5rem;
+  }
+}
+
+.card {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  cursor: grab;
+  border: none;
+  border-left: 5px solid #007bff;
+
+  &:hover {
+    transform: scale(1.02);
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.1);
+  }
+
+  .card-title {
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .card-subtitle {
+    font-size: 0.85rem;
+    color: #666;
+  }
+
+  .card-text {
+    font-size: 0.8rem;
+  }
+}
+
+// Optional custom scrollbar
+.task-column::-webkit-scrollbar {
+  width: 6px;
+}
+
+.task-column::-webkit-scrollbar-thumb {
+  background-color: #ccc;
+  border-radius: 10px;
+}
+
+.task-column::-webkit-scrollbar-track {
+  background: transparent;
+}
+.dragging {
+  transform: rotate(1deg) scale(1.03);
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15) !important;
+  opacity: 0.9;
+}
+.priority-high {
+  border-left-color: #dc3545;
+}
+
+.priority-medium {
+  border-left-color: #ffc107;
+}
+
+.priority-low {
+  border-left-color: #28a745;
+
+}
+.task-board-summary {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 2rem;
+  gap: 1rem;
+  padding: 0 1rem;
+}
+
+.summary-card {
+  background: #fff;
+  border-radius: 12px;
+  padding: 1rem;
+  flex: 1;
+  text-align: center;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.summary-title {
+  font-weight: 600;
+  margin-bottom: 0.75rem;
+  color: #3e4a5b;
+}
+
+.summary-circle {
+  width: 70px;
+  margin: 0 auto;
+}

@@ -4,7 +4,7 @@ import type { Project } from "../../Model/project.model";
 
 const API_BASE = "http://localhost:5000/api/project";
 
-const fetchProject = async (): Promise<Project[]> => {
+export const fetchProject = async (): Promise<Project[]> => {
   const res = await axios.get<Project[]>(API_BASE);
   return res.data;
 };

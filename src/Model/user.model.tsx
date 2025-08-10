@@ -9,12 +9,17 @@ export interface User {
   reportingManager: string;
   project: string;
   role: Role | string;
+    createdAt: string;
+    updatedAt: string;
 }
 
-// Payload structure for user creation
+
 export interface CreateUserInput {
+  role: any;
   username: string;
-  reportingManager: string;
+  email: string;
   project: string;
   roleId: number;
+     createdAt: string;
+    updatedAt: string;
 }

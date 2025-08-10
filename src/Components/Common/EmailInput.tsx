@@ -1,6 +1,4 @@
 import { useState } from "react";
-
-
 import logo from "../../assets/M-logo1.png"; 
 
 export default function EmailInput({ onNext }: { onNext: (email: string) => void }) {

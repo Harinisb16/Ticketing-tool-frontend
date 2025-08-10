@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import './UserManagement.scss';
-import { FaSearch, FaPlus, FaTrash, FaEdit, FaTrashAlt, FaPen, FaCheck, FaTimes } from 'react-icons/fa';
+
+import { FaSearch, FaPlus, FaTrash, FaPen, FaCheck, FaTimes } from 'react-icons/fa';
 import { deleteUser, fetchUsers, updateUser } from './UserMangement.service';
 import type { User } from '../../Model/user.model';
 import { useNavigate } from 'react-router-dom';
@@ -14,6 +15,7 @@ const UserManagement = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [editData, setEditData] = useState<Partial<User>>({});
+  const [selectedUserIds, setSelectedUserIds] = useState<number[]>([]);
 
   useEffect(() => {
     const loadUsers = async () => {
@@ -66,9 +68,27 @@ const UserManagement = () => {
       try {
         await deleteUser(id);
         setUsers(users.filter(u => u.userId !== id));
+        setSelectedUserIds(selectedUserIds.filter(uid => uid !== id));
       } catch (error) {
         console.error(error);
       }
+    }
+  };
+
+  const handleSelectAll = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.checked) {
+      const allVisibleIds = paginatedUsers.map(user => user.userId);
+      setSelectedUserIds(allVisibleIds);
+    } else {
+      setSelectedUserIds([]);
+    }
+  };
+
+  const handleSelectOne = (userId: number) => {
+    if (selectedUserIds.includes(userId)) {
+      setSelectedUserIds(selectedUserIds.filter(id => id !== userId));
+    } else {
+      setSelectedUserIds([...selectedUserIds, userId]);
     }
   };
 
@@ -81,6 +101,8 @@ const UserManagement = () => {
     currentPage * ROWS_PER_PAGE
   );
   const totalPages = Math.ceil(filteredUsers.length / ROWS_PER_PAGE);
+
+  const allChecked = paginatedUsers.every(user => selectedUserIds.includes(user.userId));
 
   return (
     <div className="user-management">
@@ -102,16 +124,19 @@ const UserManagement = () => {
         </div>
       </div>
 
-      <div className="section-title">User List</div>
-
       <table className="user-table">
         <thead>
           <tr>
-            <th><input type="checkbox" /></th>
+            <th>
+              <input
+                type="checkbox"
+                checked={allChecked}
+                onChange={handleSelectAll}
+              />
+            </th>
             <th>User ID</th>
             <th>Username</th>
             <th>Role</th>
-            <th>Reporting Manager</th>
             <th>Project</th>
             <th>Actions</th>
           </tr>
@@ -119,7 +144,13 @@ const UserManagement = () => {
         <tbody>
           {paginatedUsers.map(user => (
             <tr key={user.userId}>
-              <td><input type="checkbox" /></td>
+              <td>
+                <input
+                  type="checkbox"
+                  checked={selectedUserIds.includes(user.userId)}
+                  onChange={() => handleSelectOne(user.userId)}
+                />
+              </td>
               <td>{user.userId}</td>
               <td>
                 {editingId === user.userId ? (
@@ -132,27 +163,15 @@ const UserManagement = () => {
                   user.username
                 )}
               </td>
-             <td>
-  {editingId === user.userId ? (
-    <input
-      name="role"
-      value={typeof editData.role === 'string' ? editData.role : editData.role?.role || ''}
-      onChange={handleEditChange}
-    />
-  ) : (
-    typeof user.role === 'string' ? user.role : user.role?.role
-  )}
-</td>
-
               <td>
                 {editingId === user.userId ? (
                   <input
-                    name="reportingManager"
-                    value={editData.reportingManager || ''}
+                    name="role"
+                    value={typeof editData.role === 'string' ? editData.role : editData.role?.role || ''}
                     onChange={handleEditChange}
                   />
                 ) : (
-                  user.reportingManager
+                  typeof user.role === 'string' ? user.role : user.role?.role
                 )}
               </td>
               <td>
@@ -166,29 +185,27 @@ const UserManagement = () => {
                   user.project
                 )}
               </td>
- <td className="action-buttons">
-  {editingId === user.userId ? (
-    <>
-      <button className="btn-icon save-btn" onClick={() => handleSave(user.userId)}>
-        <FaCheck />
-      </button>
-      <button className="btn-icon cancel-btn" onClick={handleCancel}>
-        <FaTimes />
-      </button>
-    </>
-  ) : (
-    <>
-      <button className="btn-icon icon-edit" onClick={() => handleEditClick(user)}>
-        <FaPen />
-      </button>
-      <button className="btn-icon icon-delete" onClick={() => handleDelete(user.userId)}>
-        <FaTrash />
-      </button>
-    </>
-  )}
-</td>
-
-
+              <td className="action-buttons">
+                {editingId === user.userId ? (
+                  <>
+                    <button className="btn-icon save-btn" onClick={() => handleSave(user.userId)}>
+                      <FaCheck />
+                    </button>
+                    <button className="btn-icon cancel-btn" onClick={handleCancel}>
+                      <FaTimes />
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <button className="btn-icon icon-edit" onClick={() => handleEditClick(user)}>
+                      <FaPen />
+                    </button>
+                    <button className="btn-icon icon-delete" onClick={() => handleDelete(user.userId)}>
+                      <FaTrash />
+                    </button>
+                  </>
+                )}
+              </td>
             </tr>
           ))}
         </tbody>

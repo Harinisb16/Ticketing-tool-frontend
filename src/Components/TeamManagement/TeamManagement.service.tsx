@@ -1,6 +1,6 @@
 
 import axios from "axios";
-import type { TeamFormInputs } from "../../Model/team.model";
+import type { CreateTeamResponse, TeamFormInputs } from "../../Model/team.model";
 
 
 const API_URL = "http://localhost:5000/api/teams";
@@ -14,13 +14,17 @@ export interface CreateTeamWithUsersPayload {
 
 export const teamService = {
 
-  createTeamWithUsers: async (data: CreateTeamWithUsersPayload) => {
-    const response = await axios.post(`${API_URL}/teams/create-with-users`, data);
-    console.log("createTeamWithUsersapi---->",response)
-    return response.data;
-  },
+  // createTeamWithUsers: async (data: CreateTeamWithUsersPayload) => {
+  //   const response = await axios.post(`${API_URL}/teams/create-with-users`, data);
+  //   console.log("createTeamWithUsersapi---->",response)
+  //   return response.data;
+  // },
 
- 
+ createTeamWithUsers: async (data: CreateTeamWithUsersPayload): Promise<CreateTeamResponse> => {
+  const response = await axios.post<CreateTeamResponse>(`${API_URL}/teams/create-with-users`, data);
+  return response.data;
+},
+
 getAllTeams: async (): Promise<TeamFormInputs[]> => {
   const response = await axios.get<TeamFormInputs[]>(API_URL);
   return response.data;

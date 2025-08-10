@@ -8,6 +8,10 @@ import { teamService } from "./TeamManagement.service";
 
 import { projectService } from "../ProjectManagement/ProjectMangement.service";
 import { fetchUsers } from "../UserManagement/UserMangement.service";
+import { useNotification } from "../../Context/NotificationContext";
+
+
+
 
 interface TeamFormData {
   teamName: string;
@@ -25,6 +29,8 @@ interface ProjectOption {
   projectName: string;
 }
 
+
+
 const TeamCreationForm: React.FC = () => {
   const [formData, setFormData] = useState<TeamFormData>({
     teamName: "",
@@ -35,7 +41,7 @@ const TeamCreationForm: React.FC = () => {
   const [users, setUsers] = useState<UserOption[]>([]);
   const [projects, setProjects] = useState<ProjectOption[]>([]);
   const navigate = useNavigate();
-
+// const { addTeamNotification } = useNotification();
   useEffect(() => {
     const loadData = async () => {
       try {
@@ -95,21 +101,81 @@ const TeamCreationForm: React.FC = () => {
     });
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    try {
-      const cleanUserIds = formData.userIds.filter((id) => id !== 0);
-      await teamService.createTeamWithUsers({
-        ...formData,
-        userIds: cleanUserIds,
-      });
-      alert("Team created successfully!");
-      navigate("/team/list");
-    } catch (error) {
-      console.error("Error creating team:", error);
-      alert("Failed to create team");
-    }
-  };
+
+// const handleSubmit = async (e: React.FormEvent) => {
+//   e.preventDefault();
+//   try {
+//     const cleanUserIds = formData.userIds.filter((id) => id !== 0);
+ 
+
+//   const response = await teamService.createTeamWithUsers({
+//   ...formData,
+//   userIds: cleanUserIds,
+// });
+
+// const team = response.data.team;
+// const teamName = team.teamName;
+// const assignedUsers = team.users.map((user) => user.username);
+
+// const newNotification = {
+//   teamName,
+//   assignedUsers,
+//   time: new Date().toLocaleTimeString(),
+// };
+
+// addTeamNotification(newNotification);
+
+
+//     alert('Team created successfully!');
+//     navigate("/team/list");
+//   } catch (error) {
+//     console.error("Error creating team:", error);
+//     alert("Failed to create team");
+//   }
+// };
+const { addNotification } = useNotification();
+const handleSubmit = async (e: React.FormEvent) => {
+  e.preventDefault();
+  try {
+    const cleanUserIds = formData.userIds.filter((id) => id !== 0);
+    await teamService.createTeamWithUsers({
+      ...formData,
+      userIds: cleanUserIds,
+    });
+
+
+    addNotification({
+      id: Date.now(),
+      name: "team",
+      message: `Team "${formData.teamName}" created and ${cleanUserIds.length} user(s) assigned.`,
+      time: new Date().toLocaleTimeString(),
+      avatar: "https://cdn-icons-png.flaticon.com/512/1053/1053244.png", // or any system/avatar icon
+    });
+
+    alert("Team created successfully!");
+    navigate("/team/list");
+  } catch (error) {
+    console.error("Error creating team:", error);
+    alert("Failed to create team");
+  }
+};
+
+
+  // const handleSubmit = async (e: React.FormEvent) => {
+  //   e.preventDefault();
+  //   try {
+  //     const cleanUserIds = formData.userIds.filter((id) => id !== 0);
+  //     await teamService.createTeamWithUsers({
+  //       ...formData,
+  //       userIds: cleanUserIds,
+  //     });
+  //     alert("Team created successfully!");
+  //     navigate("/team/list");
+  //   } catch (error) {
+  //     console.error("Error creating team:", error);
+  //     alert("Failed to create team");
+  //   }
+  // };
 
   return (
     <div className="team-creation-form">

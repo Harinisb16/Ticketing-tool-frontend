@@ -82,7 +82,7 @@
       transition: background-color 0.2s ease;
 
       &:hover {
-        background-color: #2563eb;
+        background-color: #3b82f6;
       }
     }
   }
@@ -105,20 +105,20 @@
     }
 
     .submit {
-      background-color: #10b981;
+      background-color: #3b82f6;
       color: white;
 
       &:hover {
-        background-color: #059669;
+       background-color: #3b82f6;
       }
     }
 
     .cancel {
-      background-color: #ef4444;
+      background-color: #cbc9c9;
       color: white;
 
       &:hover {
-        background-color: #dc2626;
+        background-color: #cacaca;
       }
     }
   }

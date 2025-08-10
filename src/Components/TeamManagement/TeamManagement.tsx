@@ -1,15 +1,36 @@
 import React, { useEffect, useState } from 'react';
 import './TeamManagement.scss';
-import { FaTrash, FaEdit, FaPlus, FaCheck, FaTimes } from 'react-icons/fa';
+import { FaTrash, FaEdit, FaPlus, FaCheck, FaTimes, FaSearch } from 'react-icons/fa';
 import { teamService } from './TeamManagement.service';
 import type { TeamFormInputs } from '../../Model/team.model';
 import { useNavigate } from 'react-router-dom';
+import { fetchUsers } from '../UserManagement/UserMangement.service';
 
 const TeamManagement = () => {
   const [teams, setTeams] = useState<TeamFormInputs[]>([]);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [editData, setEditData] = useState<Partial<TeamFormInputs>>({});
- const navigate = useNavigate();
+  const [currentPage, setCurrentPage] = useState(1);
+  const [searchTerm, setSearchTerm] = useState("");
+
+  const itemsPerPage = 10;
+
+  const navigate = useNavigate();
+
+  // Filter teams by search term
+  const filteredTeams: TeamFormInputs[] = teams.filter((team) =>
+    team.teamName.toLowerCase().includes(searchTerm.toLowerCase())
+  );
+
+  const indexOfLastItem = currentPage * itemsPerPage;
+  const indexOfFirstItem = indexOfLastItem - itemsPerPage;
+  const currentTeams = filteredTeams.slice(indexOfFirstItem, indexOfLastItem);
+  const totalPages = Math.ceil(filteredTeams.length / itemsPerPage);
+
+  useEffect(() => {
+    setCurrentPage(1); // Reset page on search
+  }, [searchTerm]);
+
   useEffect(() => {
     const loadTeams = async () => {
       try {
@@ -28,18 +49,34 @@ const TeamManagement = () => {
       teamName: team.teamName,
       projectId: team.projectId,
       project: team.project,
+      description: team.project?.description || '',
+      users: team.users || [],
     });
   };
 
-  const handleEditChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleEditChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
-    setEditData(prev => ({ ...prev, [name]: value }));
+    setEditData((prev) => ({ ...prev, [name]: value }));
   };
 
   const handleSave = async (id: number) => {
     try {
-      const updated = await teamService.updateTeam(id, editData as TeamFormInputs);
-      setTeams(prev => prev.map(team => team.id === id ? { ...team, ...updated } : team));
+      const allUsers = await fetchUsers();
+      const userIds = (editData.users || [])
+        .map(user => allUsers.find(u => u.username === user.username)?.userId)
+        .filter(Boolean) as number[];
+
+      const payload = {
+        teamName: editData.teamName,
+        projectId: Number(editData.projectId),
+        userIds,
+        description: editData.description,
+      };
+
+      const updated = await teamService.updateTeam(id, payload);
+      setTeams((prev) =>
+        prev.map((team) => (team.id === id ? { ...team, ...updated } : team))
+      );
       setEditingId(null);
       setEditData({});
     } catch (error) {
@@ -57,7 +94,7 @@ const TeamManagement = () => {
     if (window.confirm('Are you sure you want to delete this team?')) {
       try {
         await teamService.deleteTeam(id);
-        setTeams(prev => prev.filter(team => team.id !== id));
+        setTeams((prev) => prev.filter((team) => team.id !== id));
       } catch (error) {
         console.error('Failed to delete team:', error);
       }
@@ -72,10 +109,23 @@ const TeamManagement = () => {
     <div className="team-management">
       <div className="topbar">
         <h2>Team Management</h2>
-           <button className="add-team-btn" onClick={handleAdd}>
+                <div className="search-box">
+        <FaSearch />
+        <input
+          type="text"
+          placeholder="Search team..."
+          value={searchTerm}
+          onChange={(e) => setSearchTerm(e.target.value)}
+        />
+      </div>
+        <button className="add-team-btn" onClick={handleAdd}>
           <FaPlus /> Add Team
         </button>
+  
       </div>
+      <div className="section-title"></div>
+
+    <div></div>
 
       <div className="team-table-wrapper">
         <table className="team-table">
@@ -90,7 +140,7 @@ const TeamManagement = () => {
             </tr>
           </thead>
           <tbody>
-            {teams.map(team => (
+            {currentTeams.map((team) => (
               <tr key={team.id}>
                 <td>{team.id}</td>
                 <td>
@@ -112,11 +162,38 @@ const TeamManagement = () => {
                       onChange={handleEditChange}
                     />
                   ) : (
-                    team.project?.projectName
+                    team.project?.projectName || '-'
                   )}
                 </td>
-                <td>{team.project?.description || '-'}</td>
-                <td>{team.users?.map(u => u.username).join(', ')}</td>
+                <td>
+                  {editingId === team.id ? (
+                    <textarea
+                      name="description"
+                      value={editData.description || ''}
+                      onChange={handleEditChange}
+                    />
+                  ) : (
+                    team.project?.description || '-'
+                  )}
+                </td>
+                <td>
+                  {editingId === team.id ? (
+                    <input
+                      name="users"
+                      value={editData.users?.map((u) => u.username).join(', ') || ''}
+                      onChange={(e) =>
+                        setEditData((prev) => ({
+                          ...prev,
+                          users: e.target.value
+                            .split(',')
+                            .map((name) => ({ username: name.trim() })) as any,
+                        }))
+                      }
+                    />
+                  ) : (
+                    team.users?.map((u) => u.username).join(', ') || '-'
+                  )}
+                </td>
                 <td className="action-buttons">
                   {editingId === team.id ? (
                     <>
@@ -132,7 +209,10 @@ const TeamManagement = () => {
                       <button className="btn-icon icon-edit" onClick={() => handleEditClick(team)}>
                         <FaEdit />
                       </button>
-                      <button className="btn-icon icon-delete" onClick={() => handleDelete(team.id)}>
+                      <button
+                        className="btn-icon icon-delete"
+                        onClick={() => handleDelete(team.id)}
+                      >
                         <FaTrash />
                       </button>
                     </>
@@ -140,13 +220,41 @@ const TeamManagement = () => {
                 </td>
               </tr>
             ))}
-            {teams.length === 0 && (
+            {filteredTeams.length === 0 && (
               <tr>
-                <td colSpan={6} style={{ textAlign: 'center' }}>No teams found.</td>
+                <td colSpan={6} style={{ textAlign: 'center' }}>
+                  No teams found.
+                </td>
               </tr>
             )}
           </tbody>
         </table>
+      </div>
+
+      <div className="pagination">
+        <button
+          onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
+          disabled={currentPage === 1}
+        >
+          &lt;
+        </button>
+
+        {[...Array(totalPages)].map((_, i) => (
+          <button
+            key={i + 1}
+            className={currentPage === i + 1 ? 'active' : ''}
+            onClick={() => setCurrentPage(i + 1)}
+          >
+            {i + 1}
+          </button>
+        ))}
+
+        <button
+          onClick={() => setCurrentPage((prev) => Math.min(prev + 1, totalPages))}
+          disabled={currentPage === totalPages}
+        >
+          &gt;
+        </button>
       </div>
     </div>
   );

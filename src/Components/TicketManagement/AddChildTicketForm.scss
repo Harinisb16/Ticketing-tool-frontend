@@ -1,0 +1,49 @@
+.add-ticket-form {
+  padding: 2rem;
+      max-width: 1010px;
+  margin: auto;
+
+  form {
+    display: flex;
+    flex-direction: column;
+
+    label {
+      margin-bottom: 1rem;
+      display: flex;
+      flex-direction: column;
+      font-weight: bold;
+
+      input, textarea, select {
+        margin-top: 0.5rem;
+        padding: 0.5rem;
+        font-size: 1rem;
+      }
+    }
+.submits{
+  display: flex;
+  background-color: #3b82f6;
+      margin-right: 774px;
+}
+.cancels{
+    display: flex;
+    background-color: #a7a7a7;
+    margin-top: -48px;
+    margin-left: 232px;
+    margin-right: 588px;
+}
+    button {
+      padding: 0.75rem;
+      font-size: 1rem;
+      background-color: #a7a7a7;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+  }
+  @media (min-width: 1200px) {
+    .h2, h2 {
+        font-size: 18px;
+                margin-left: 360px;
+    }
+}
+}

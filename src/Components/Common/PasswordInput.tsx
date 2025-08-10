@@ -1,5 +1,4 @@
 import { useState, useEffect, useRef } from "react";
-
 import logo from "../../assets/M-logo1.png"; 
 
 export default function PasswordInput({
@@ -13,7 +12,7 @@ export default function PasswordInput({
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    inputRef.current?.focus(); // autofocus on mount
+    inputRef.current?.focus();
   }, []);
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -27,7 +26,6 @@ export default function PasswordInput({
       <h2 className="login-title">Welcome</h2>
       <p className="login-subtext">{email}</p>
 
-      <label htmlFor="password" className="sr-only">Password</label>
       <input
         id="password"
         ref={inputRef}

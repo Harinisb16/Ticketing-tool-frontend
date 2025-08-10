@@ -1,26 +1,24 @@
-import axios from "axios";
 import type { LoginRequest, LoginResponse } from "../../Model/logn.model";
 
+export async function login(credentials: LoginRequest): Promise<LoginResponse> {
+  const res = await fetch("http://localhost:5000/api/auth/login", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(credentials),
+  });
 
-const API_BASE_URL = "http://localhost:5000/api/auth";
+  if (!res.ok) {
+    const errorData = await res.json();
+    throw new Error(errorData.error || "Login failed");
+  }
 
-export const login = async (credentials: LoginRequest): Promise<LoginResponse> => {
-  const response = await axios.post<LoginResponse>(`${API_BASE_URL}/login`, credentials);
-  return response.data;
-};
-
-interface Verify2FAResponse {
-  success: boolean;
+  return res.json();
 }
 
-export const verify2FA = async (otp: string, email: string): Promise<boolean> => {
-  try {
-    const response = await axios.post<Verify2FAResponse>(`${API_BASE_URL}/verify-2fa`, {
-      otp,
-      email,
-    });
-    return response.data.success;
-  } catch (err) {
-    return false;
-  }
-};
+export function saveUserInfo(user: LoginResponse) {
+  localStorage.setItem("userInfo", JSON.stringify(user));
+}
+export function getUserInfo(): LoginResponse | null {
+  const data = localStorage.getItem("userInfo");
+  return data ? JSON.parse(data) : null;
+}

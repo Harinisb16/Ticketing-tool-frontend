@@ -1,5 +1,5 @@
 export interface Ticket {
-  id?: number;
+  id?: number|string;
   title: string;
   description: string;
   type: 'Bug' | 'Task' | 'Story' | 'Feature' | 'Epic';
@@ -10,6 +10,30 @@ export interface Ticket {
   enddate: string;
   comments: string;
   ownedby: string;
+   reportingmanager: string;
   attachment?: string;
+   linkAttachmentUrl?: string;
 
+}
+export interface Ticketdrag {
+  id: number;
+  title: string;
+  description: string;
+  status: 'Open' | 'In Progress' | 'Closed';
+}
+
+
+export interface Tickets {
+  id?: number;
+  title: string;
+  description: string;
+  type: string;
+  priority: string;
+  status: string;
+  sprint: string;
+  startdate: string;
+  enddate: string;
+  comments: string;
+  ownedby: string;
+  attachment?: File | null;
 }

@@ -3,10 +3,14 @@
   background: #fff;
   border-radius: 10px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
-  width: 100%;
-  max-width: 1008px;
+     max-width: 1010px;
   margin: 0 auto;
   font-size: 13px;
+  .add-ticket-form {
+    padding: 2rem;
+    max-width: 1027px;
+    margin: auto;
+}
 
   h3 {
     font-size: 20px;

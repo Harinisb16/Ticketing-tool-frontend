@@ -12,6 +12,7 @@ import "font-awesome/css/font-awesome.css";
 import FroalaEditor from "react-froala-wysiwyg";
 import { getAllSprints } from "../SprintManagement/SprintMangement.service";
 import type { SprintFormData } from "../../Model/sprint.model";
+import { useNotification } from "../../Context/NotificationContext";
 
 const ticketTypes = ["Bug", "Task", "Story", "Feature", "Epic"];
 const priorities = ["Low", "Medium", "High", "Critical"];
@@ -27,6 +28,7 @@ const AddTicketForm = () => {
     priority: "Medium",
     status: "Open",
     sprint: "",
+    reportingmanager:"",
     startdate: "",
     enddate: "",
     comments: "", // plain text only
@@ -83,25 +85,38 @@ const [sprints, setSprints] = useState<SprintFormData[]>([]);
 
   fetchSprints();
 }, []);
+
+const { addNotification } = useNotification();
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
       const formPayload = new FormData();
       formPayload.append("title", formData.title);
-      formPayload.append("description", formData.description);
+     formPayload.append("description", stripHTML(formData.description)); // ✅ Only here
+
       formPayload.append("type", formData.type);
       formPayload.append("priority", formData.priority);
       formPayload.append("status", formData.status);
       formPayload.append("sprint", formData.sprint);
       formPayload.append("startdate", formData.startdate);
+         formPayload.append("reportingmanager", formData.reportingmanager);
       formPayload.append("enddate", formData.enddate);
-      formPayload.append("comments", formData.comments); // plain text
+      formPayload.append("comments", stripHTML(formData.comments)); // plain text
       formPayload.append("ownedby", formData.ownedby);
       if (file) {
         formPayload.append("attachment", file);
       }
 
       await ticketService.createTicket(formPayload);
+      addNotification({
+  id: Date.now(), // or use uuid() if needed
+  name: "ticket",
+  message: `New ticket "${formData.title}" assigned to ${formData.ownedby}`,
+  time: new Date().toLocaleTimeString(),
+  avatar: "https://cdn-icons-png.flaticon.com/512/1053/1053244.png", // ticket icon or generic avatar
+});
+
       alert("Ticket created successfully!");
       navigate("/ticket/list");
     } catch (err) {
@@ -120,8 +135,21 @@ const [sprints, setSprints] = useState<SprintFormData[]>([]);
         </div>
 
         <div className="form-group">
-          <label>Description</label>
-          <textarea name="description" value={formData.description} onChange={handleChange} required />
+          <label>Description(styled text will be stripped)</label>
+          {/* <textarea name="description" value={formData.description} onChange={handleChange} required /> */}
+ <FroalaEditor
+  tag="textarea"
+  model={formData.description}
+  onModelChange={(content: any) =>
+    setFormData((prev) => ({
+      ...prev,
+      description: content, // ✅ Keep HTML here
+    }))
+  }
+/>
+
+
+     
         </div>
 
         <div className="form-row">
@@ -173,7 +201,10 @@ const [sprints, setSprints] = useState<SprintFormData[]>([]);
             <input type="date" name="enddate" value={formData.enddate} onChange={handleChange} required />
           </div>
         </div>
-
+ <div className="form-group">
+          <label>Repoting Manager</label>
+          <textarea name="reportingmanager" value={formData.reportingmanager} onChange={handleChange} required />
+        </div>
         <div className="form-group">
           <label>Comments (styled text will be stripped)</label>
           <FroalaEditor
@@ -182,7 +213,7 @@ const [sprints, setSprints] = useState<SprintFormData[]>([]);
             onModelChange={(content: any) =>
               setFormData((prev) => ({
                 ...prev,
-                comments: stripHTML(content), // plain text only
+                comments: (content), // plain text only
               }))
             }
           />
