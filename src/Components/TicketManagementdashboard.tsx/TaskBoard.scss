@@ -3,7 +3,10 @@
   flex-direction: column;
   // padding: 1.5rem;
   background: #f9f9fb;
+      position: relative;
+    top: 45px;
 }
+
 
 .task-board-columns {
   display: flex;

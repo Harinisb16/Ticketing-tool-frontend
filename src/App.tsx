@@ -25,6 +25,7 @@ import 'bootstrap/dist/css/bootstrap.min.css';
 import './index.css';
 import TeamsPage from './Components/TeamManagement/TeamDashboard/Teamdashboard';
 import TeamDashboard from './Components/TeamManagement/TeamDashboard/Teamdashboard';
+import { ProjectManagement } from './Components/ProjectManagement/ProjectManagement';
 
 function App() {
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
@@ -54,6 +55,7 @@ function App() {
                         <Route path="/team/list" element={<TeamManagement />} />
                         <Route path="/teamdashboard" element={<TeamDashboard />} />
 
+   <Route path="/project" element={<ProjectManagement />} />
                         <Route path="/teams/add" element={<TeamCreationForm />} />
                         <Route path="/sprint/details" element={<SprintManagement />} />
                         <Route path="/sprint/add" element={<AddSprintForm />} />

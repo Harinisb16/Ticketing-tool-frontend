@@ -1,5 +1,5 @@
 export interface Ticket {
-  id?: number|string;
+  id?: number | string;
   title: string;
   description: string;
   type: 'Bug' | 'Task' | 'Story' | 'Feature' | 'Epic';
@@ -10,8 +10,9 @@ export interface Ticket {
   enddate: string;
   comments: string;
   ownedby: string;
-   reportingmanager: string;
-  attachment?: string;
+  reportingmanager: string;
+  attachments?: (File | string)[];
+
    linkAttachmentUrl?: string;
 
 }

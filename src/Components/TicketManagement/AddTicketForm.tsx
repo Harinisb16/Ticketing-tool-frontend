@@ -13,6 +13,10 @@ import FroalaEditor from "react-froala-wysiwyg";
 import { getAllSprints } from "../SprintManagement/SprintMangement.service";
 import type { SprintFormData } from "../../Model/sprint.model";
 import { useNotification } from "../../Context/NotificationContext";
+import { socket } from "../../socket";
+
+
+import { fetchRoles, fetchUsers, type User } from "../UserManagement/UserMangement.service";
 
 const ticketTypes = ["Bug", "Task", "Story", "Feature", "Epic"];
 const priorities = ["Low", "Medium", "High", "Critical"];
@@ -33,9 +37,9 @@ const AddTicketForm = () => {
     enddate: "",
     comments: "", // plain text only
     ownedby: "",
-    attachment: "",
+    attachments: [],
   });
-
+  const [files, setFiles] = useState<File[]>([]);
   const [file, setFile] = useState<File | null>(null);
   const [dragActive, setDragActive] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -54,6 +58,12 @@ const [sprints, setSprints] = useState<SprintFormData[]>([]);
       setFile(e.dataTransfer.files[0]);
     }
   };
+const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  if (e.target.files && e.target.files.length > 0) {
+    const selectedFiles = Array.from(e.target.files); // Convert FileList to File[]
+    setFiles((prev) => [...prev, ...selectedFiles]);
+  }
+};
 
   const stripHTML = (html: string): string => {
     const div = document.createElement("div");
@@ -73,6 +83,22 @@ const [sprints, setSprints] = useState<SprintFormData[]>([]);
   const handleDropzoneClick = () => {
     fileInputRef.current?.click();
   };
+const[user,setUser]=useState<User[]>([])
+useEffect(()=>{
+const getAlluser =async () => {
+  try{
+    const user =await fetchUsers();
+    setUser(user);
+  }
+  catch (error) {
+      console.error("Failed to load sprints", error);
+    }
+};
+getAlluser();
+
+},[])
+
+
   useEffect(() => {
   const fetchSprints = async () => {
     try {
@@ -87,35 +113,57 @@ const [sprints, setSprints] = useState<SprintFormData[]>([]);
 }, []);
 
 const { addNotification } = useNotification();
+ useEffect(() => {
+    socket.on("ticket:created", (ticket) => {
+      console.log("WebSocket received:", ticket);
+
+      addNotification({
+        id: Date.now(),
+        name: "ticket",
+        message: `New ticket "${ticket.title}" assigned to ${ticket.ownedby}`,
+        time: new Date().toLocaleTimeString(),
+        avatar: "https://cdn-icons-png.flaticon.com/512/1053/1053244.png",
+      });
+    });
+
+    return () => {
+      socket.off("ticket:created"); // cleanup listener
+    };
+  }, [addNotification]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+
     try {
       const formPayload = new FormData();
       formPayload.append("title", formData.title);
-     formPayload.append("description", stripHTML(formData.description)); // ✅ Only here
-
+      formPayload.append("description", stripHTML(formData.description));
       formPayload.append("type", formData.type);
       formPayload.append("priority", formData.priority);
       formPayload.append("status", formData.status);
       formPayload.append("sprint", formData.sprint);
       formPayload.append("startdate", formData.startdate);
-         formPayload.append("reportingmanager", formData.reportingmanager);
+      formPayload.append("reportingmanager", formData.reportingmanager);
       formPayload.append("enddate", formData.enddate);
-      formPayload.append("comments", stripHTML(formData.comments)); // plain text
+      formPayload.append("comments", stripHTML(formData.comments));
       formPayload.append("ownedby", formData.ownedby);
-      if (file) {
-        formPayload.append("attachment", file);
+
+      if (files.length > 0) {
+        files.forEach((file) => {
+          formPayload.append("attachments", file); // match backend field name
+        });
       }
 
       await ticketService.createTicket(formPayload);
-      addNotification({
-  id: Date.now(), // or use uuid() if needed
-  name: "ticket",
-  message: `New ticket "${formData.title}" assigned to ${formData.ownedby}`,
-  time: new Date().toLocaleTimeString(),
-  avatar: "https://cdn-icons-png.flaticon.com/512/1053/1053244.png", // ticket icon or generic avatar
-});
+
+      // Optional: show immediate notification via API response
+      // addNotification({
+      //   id: Date.now(),
+      //   name: "ticket",
+      //   message: `New ticket "${formData.title}" assigned to ${formData.ownedby}`,
+      //   time: new Date().toLocaleTimeString(),
+      //   avatar: "https://cdn-icons-png.flaticon.com/512/1053/1053244.png",
+      // });
 
       alert("Ticket created successfully!");
       navigate("/ticket/list");
@@ -124,6 +172,8 @@ const { addNotification } = useNotification();
       alert("Failed to create ticket.");
     }
   };
+
+
 
   return (
     <div className="add-ticket-form">
@@ -143,7 +193,7 @@ const { addNotification } = useNotification();
   onModelChange={(content: any) =>
     setFormData((prev) => ({
       ...prev,
-      description: content, // ✅ Keep HTML here
+      description: content, 
     }))
   }
 />
@@ -220,27 +270,42 @@ const { addNotification } = useNotification();
         </div>
 
         <div className="form-group">
-          <label>Owned By</label>
-          <input name="ownedby" value={formData.ownedby} onChange={handleChange} required />
+          <label>Assignee</label>
+          {/* <input name="ownedby" value={formData.ownedby} onChange={handleChange} required /> */}
+
+          <select name="ownedby" value={formData.ownedby} onChange={handleChange}>
+            <option>--select Assignee</option>
+            {user.map((user)=>(
+              <option key={user.userId}>{user.username}
+                </option>
+            ))}
+
+          </select>
         </div>
 
         {/* Drag and Drop File Upload */}
         <label>Attachment</label>
-        <div
-          className={`dropzone ${dragActive ? "drag-active" : ""}`}
-          onClick={handleDropzoneClick}
-          onDrop={handleFileDrop}
-          onDragOver={handleDragOver}
-          onDragLeave={handleDragLeave}
-        >
-          {file ? <p>{file.name}</p> : <p>Drag & drop attachment here or click to select</p>}
-          <input
-            type="file"
-            ref={fileInputRef}
-            onChange={(e) => setFile(e.target.files?.[0] || null)}
-            style={{ display: "none" }}
-          />
-        </div>
+         <div
+        className={`dropzone ${dragActive ? "drag-active" : ""}`}
+        onClick={() => fileInputRef.current?.click()}
+        onDrop={handleFileDrop}
+        onDragOver={(e) => {
+          e.preventDefault();
+          setDragActive(true);
+        }}
+        onDragLeave={() => setDragActive(false)}
+      >
+        {files.length > 0
+          ? files.map((f) => <p key={f.name}>{f.name}</p>)
+          : <p>Drag & drop attachments here or click to select</p>}
+        <input
+          type="file"
+          ref={fileInputRef}
+          onChange={handleFileChange}
+          multiple
+          style={{ display: "none" }}
+        />
+      </div>
 
         <div className="form-actions">
           <button type="submit" className="submit">Create Ticket</button>

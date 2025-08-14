@@ -6,27 +6,29 @@ import "./AddUserForm.scss";
 import type { Role, CreateUserInput } from "../../Model/user.model";
 import { createUser, fetchRoles } from "./UserMangement.service";
 import { useNotification } from "../../Context/NotificationContext";
+import { socket } from "../../socket";
 
 type FormField = keyof CreateUserInput;
 
 const AddUserForm = () => {
   const [formData, setFormData] = useState<CreateUserInput>({
-  username: "",
-  roleId: 0,
-  email:"",
-
-  project: "",
-  role: "", 
-  createdAt: new Date().toISOString(),   // or an empty string
-  updatedAt: new Date().toISOString(), // or default value
-});
-
+    username: "",
+    roleId: 0,
+    email: "",
+    project: "",
+    role: "",
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+  });
 
   const [roles, setRoles] = useState<Role[]>([]);
   const [touchedFields, setTouchedFields] = useState<Record<FormField, boolean>>({} as Record<FormField, boolean>);
+
   const navigate = useNavigate();
+  const { addNotification } = useNotification();
 
   useEffect(() => {
+    // Fetch roles on component mount
     const getRoles = async () => {
       try {
         const rolesList = await fetchRoles();
@@ -38,11 +40,28 @@ const AddUserForm = () => {
     getRoles();
   }, []);
 
-  const handleChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
-  ) => {
-    const { name, value } = e.target;
+  useEffect(() => {
+    // Listen for WebSocket event
+    const handleUserCreated = (data: CreateUserInput) => {
+      console.log("New user received via WebSocket:", data);
+      addNotification({
+        id: Date.now(),
+        name: "user",
+        message: `New user "${data.username}" was added.`,
+        time: new Date().toLocaleTimeString(),
+        avatar: "https://cdn-icons-png.flaticon.com/512/1053/1053244.png",
+      });
+    };
 
+    socket.on("user:created", handleUserCreated);
+
+    return () => {
+      socket.off("user:created", handleUserCreated);
+    };
+  }, [addNotification]);
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
+    const { name, value } = e.target;
     setFormData((prev) => ({
       ...prev,
       [name]: name === "roleId" ? Number(value) : value,
@@ -57,45 +76,21 @@ const AddUserForm = () => {
     }));
   };
 
-  const isFieldEmpty = (field: FormField) => {
-    return touchedFields[field] && !formData[field];
-    
+  const isFieldEmpty = (field: FormField) => touchedFields[field] && !formData[field];
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      await createUser(formData);
+      // No need to add notification here since WebSocket will trigger it
+
+      alert("User added successfully!");
+      navigate("/user/list");
+    } catch (err) {
+      console.error(err);
+      alert("Failed to add user");
+    }
   };
-
-  // const handleSubmit = async (e: React.FormEvent) => {
-  //   e.preventDefault();
-  //   try {
-  //     await createUser(formData);
-  //     alert("User added successfully!");
-  //     navigate("/user/list");
-  //   } catch (err) {
-  //     console.error(err);
-  //     alert("Failed to add user");
-  //   }
-  // };
-  const { addNotification } = useNotification();
-
-const handleSubmit = async (e: React.FormEvent) => {
-  e.preventDefault();
-  try {
-    await createUser(formData);
-    
-    // Send notification after successful user creation
-    addNotification({
-      id: Date.now(), // use timestamp as unique id
-      name: "user",
-      message: `New user "${formData.username}" was added.`,
-      time: new Date().toLocaleTimeString(),
-      avatar: "https://cdn-icons-png.flaticon.com/512/1053/1053244.png", // you can use any icon or avatar
-    });
-
-    alert("User added successfully!");
-    navigate("/user/list");
-  } catch (err) {
-    console.error(err);
-    alert("Failed to add user");
-  }
-};
 
   return (
     <div className="add-user-form">
@@ -132,7 +127,8 @@ const handleSubmit = async (e: React.FormEvent) => {
           </select>
           {isFieldEmpty("roleId") && <span className="field-error">Role is required</span>}
         </div>
-  <div className="form-group">
+
+        <div className="form-group">
           <label>Email</label>
           <input
             name="email"
@@ -141,19 +137,8 @@ const handleSubmit = async (e: React.FormEvent) => {
             onBlur={handleBlur}
             required
           />
-          {isFieldEmpty("email") && <span className="field-error">email is required</span>}
+          {isFieldEmpty("email") && <span className="field-error">Email is required</span>}
         </div>
-        {/* <div className="form-group">
-          <label>Reporting Manager</label>
-          <input
-            name="reportingManager"
-            value={formData.reportingManager}
-            onChange={handleChange}
-            onBlur={handleBlur}
-            required
-          />
-          {isFieldEmpty("reportingManager") && <span className="field-error">Manager is required</span>}
-        </div> */}
 
         <div className="form-group">
           <label>Project</label>

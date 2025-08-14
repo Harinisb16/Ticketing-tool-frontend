@@ -137,7 +137,7 @@ const handleSubmit = async (e: React.FormEvent) => {
   return (
     <div className="team-dashboard">
       {/* Header */}
-      <div className="header">
+      <div className="team-header">
         <h1 className="heading">Teams</h1>
         <div className="actions-btn">
           <button className="btn">Manage users</button>

@@ -75,9 +75,10 @@ const { addNotification } = useNotification();
       formPayload.append(key, (formData as any)[key]);
     }
 
-    if (file) {
-      formPayload.append('attachment', file);
-    }
+   if (file) {
+  formPayload.append('attachments', file); // match Sequelize field name
+}
+
 
     try {
       const response = await ticketService.createChildTicket(Number(parentId), formPayload);

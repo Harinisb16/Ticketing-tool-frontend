@@ -6,7 +6,7 @@ import { deleteUser, fetchUsers, updateUser } from './UserMangement.service';
 import type { User } from '../../Model/user.model';
 import { useNavigate } from 'react-router-dom';
 
-const ROWS_PER_PAGE = 10;
+const ROWS_PER_PAGE = 5;
 
 const UserManagement = () => {
   const navigate = useNavigate();

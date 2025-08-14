@@ -194,7 +194,7 @@ const SidebarLayout = () => {
                 <ul className="submenu">
                   {"project list".includes(searchTerm) && (
                     <li>
-                      <NavLink to="/project/list" className={({ isActive }) => (isActive ? 'active' : '')}>
+                      <NavLink to="/project" className={({ isActive }) => (isActive ? 'active' : '')}>
                         <BsClipboardData /> Project List
                       </NavLink>
                     </li>

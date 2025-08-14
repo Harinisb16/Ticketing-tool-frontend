@@ -13,6 +13,9 @@ import type { Ticket } from '../../Model/ticket.model';
 import { ticketService } from './TicketManagement.service';
 import { Link, useNavigate } from 'react-router-dom';
 import { MdGroups } from 'react-icons/md';
+import type { SprintFormData } from '../../Model/sprint.model';
+import { getAllSprints } from '../SprintManagement/SprintMangement.service';
+import { fetchUsers, type User } from '../UserManagement/UserMangement.service';
 
 interface GroupedTickets {
   [user: string]: Ticket[];
@@ -28,7 +31,7 @@ const [isChildEditModalOpen, setIsChildEditModalOpen] = useState(false);
   // const [editingId, setEditingId] = useState<number | null>(null);
   const [editingId, setEditingId] = useState<string | number | null>(null);
 
-  const [editData, setEditData] = useState<Partial<Ticket>>({});
+  // const [editData, setEditData] = useState<Partial<Ticket>>({});
   const [searchsprint, setSearchsprint] = useState('');
   const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>({});
   // const [expandedTickets, setExpandedTickets] = useState<Record<number, boolean>>({});
@@ -39,16 +42,55 @@ const [childTickets, setChildTickets] = useState<Record<string | number, Ticket[
 
   const [selectedTicket, setSelectedTicket] = useState<Ticket | null>(null);
 const [isEditing, setIsEditing] = useState(false);
+const ticketTypes = ["Bug", "Task", "Story", "Feature", "Epic"];
+const priorities = ["Low", "Medium", "High", "Critical"];
+const statuses = ["Open", "In Progress", "Closed"];
+const [sprints, setSprints] = useState<SprintFormData[]>([]);
 
 
+const[user,setUser]=useState<User[]>([])
+useEffect(()=>{
+const getAlluser =async () => {
+  try{
+    const user =await fetchUsers();
+    setUser(user);
+  }
+  catch (error) {
+      console.error("Failed to load sprints", error);
+    }
+};
+getAlluser();
+
+},[])
+
+const [editData, setEditData] = useState<Ticket>({
+  id: undefined,
+  title: "",
+  description: "",
+  type: "Task",
+  priority: "Medium",
+  status: "Open",
+  sprint: "",
+  startdate: "",
+  enddate: "",
+  comments: "",
+  ownedby: "",
+  reportingmanager: "",
+  attachments: [], // ✅ plural
+});
 const [editField, setEditField] = useState({
   title: false,
   type: false,
   status: false,
-  priority:false,
-  sprint:false,
-  startdate:false,
-  enddate:false
+  priority: false,
+  sprint: false,
+  startdate: false,
+  enddate: false,
+  attachments: false, // ✅ plural
+  comments: false,
+  description: false,
+  reportingmanager: false,
+  ownedby: false,
 });
 
 const resetEditFields = () => {
@@ -60,6 +102,11 @@ const resetEditFields = () => {
     sprint: false,
     startdate: false,
     enddate: false,
+    attachments: true,
+    comments: false,
+    description: false,
+    reportingmanager: false,
+    ownedby: false,
   });
   setIsEditing(false);
 };
@@ -96,6 +143,7 @@ const handleChildEditClick = (ticket: Ticket) => {
   setEditingId(ticket.id ?? null);
   setEditData({ ...ticket });
   setIsChildEditModalOpen(true);
+   setIsEditing(false);
 };
 
 
@@ -109,57 +157,156 @@ const handleEditClick = (ticket: Ticket) => {
 //   const { name, value } = e.target;
 //   setEditData(prev => ({ ...prev, [name]: value }));
 // };
+const openEditModal = (ticketFromBackend: any) => {
+  setEditData({
+    ...ticketFromBackend,
+    attachments: ticketFromBackend.attachments || [],  // Map plural here
+  });
+  setIsEditModalOpen(true);
+};
 
-const handleEditChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-  const { name, value } = e.target;
-  setEditData(prev => ({
+// const handleEditChange = (
+//   e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
+// ) => {
+//   const { name, type } = e.target;
+
+//   // Handle file input separately
+//   if (e.target instanceof HTMLInputElement && type === "file" && e.target.files) {
+//     const filesArray = Array.from(e.target.files);
+
+//     setEditData((prev) => ({
+//       ...prev,
+//       [name as keyof Ticket]: [
+//         ...((prev[name as keyof Ticket] as (File | string)[]) || []),
+//         ...filesArray
+//       ],
+//     }));
+//     return;
+//   }
+
+//   // Handle text, textarea, and select
+//   const value = e.target.value;
+//   setEditData((prev) => ({
+//     ...prev,
+//     [name as keyof Ticket]: value as any,
+//   }));
+// };
+const handleEditChange = (
+  e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
+) => {
+  const { name, type } = e.target;
+
+  // Handle file input separately
+  if (type === "file" && e.target instanceof HTMLInputElement && e.target.files) {
+    const newFiles = Array.from(e.target.files);
+
+    setEditData((prev) => {
+      const current = Array.isArray(prev[name as keyof Ticket])
+        ? (prev[name as keyof Ticket] as (File | string)[])
+        : [];
+
+      return {
+        ...prev,
+        [name]: [...current, ...newFiles], // Merge existing and new files
+      };
+    });
+    return;
+  }
+
+  // Handle other input types (text, textarea, select)
+  const value = e.target.value;
+  setEditData((prev) => ({
     ...prev,
     [name]: value,
   }));
 };
 
+
 const handleSave = async (ticketId: number) => {
   try {
-    const updated = await ticketService.updateTicket(ticketId, editData);
+    const formData = new FormData();
+
+    // Append all non-attachment fields
+    Object.entries(editData).forEach(([key, value]) => {
+      if (key !== "attachments" && value !== undefined && value !== null) {
+        formData.append(key, value as string | Blob);
+      }
+    });
+
+    // Append new attachments
+    const newFiles = (editData.attachments || []).filter(
+      item => item instanceof File
+    ) as File[];
+    newFiles.forEach(file => formData.append("attachments", file));
+
+    // Append existing attachments
+    const existingAttachments = (editData.attachments || []).filter(
+      item => typeof item === "string"
+    ) as string[];
+    formData.append("existingAttachments", JSON.stringify(existingAttachments));
+
+    // Save to backend
+    const response = await ticketService.updateTicket(ticketId, formData);
+
+    // Update tickets list in state
     setTickets(prev =>
-      prev.map(ticket => (ticket.id === ticketId ? { ...ticket, ...updated } : ticket))
+      prev.map(ticket =>
+        ticket.id === ticketId ? response : ticket
+      )
     );
+
+    // Sync editData fully with backend response (not just attachments)
+    setEditData(response);
+
     setEditingId(null);
-    setEditData({});
-    setIsEditModalOpen(false); // Move this **after** successful update
+    setIsEditModalOpen(false);
   } catch (error) {
-    console.error('Failed to update ticket', error);
-    alert('Update failed');
+    console.error("Failed to update ticket", error);
+    alert("Update failed");
   }
 };
+
+
 const handleupdatechild = async (ticketId: number) => {
   try {
-    await ticketService.updateChildTicket(ticketId, editData);
+    const formData = new FormData();
+    formData.append("title", editData.title);
+    formData.append("description", editData.description);
+    formData.append("type", editData.type);
+    formData.append("priority", editData.priority);
+    formData.append("status", editData.status);
+    formData.append("sprint", editData.sprint);
+    formData.append("reportingmanager", editData.reportingmanager);
+    formData.append("startdate", editData.startdate);
+    formData.append("enddate", editData.enddate);
+    formData.append("comments", editData.comments);
+    formData.append("ownedby", editData.ownedby);
 
-    
+    if (editData.attachments) {
+      for (const item of editData.attachments) {
+        if (item instanceof File) {
+          formData.append("attachments", item); // new files
+        } else if (typeof item === "string") {
+          formData.append("existingAttachments", item); // old files
+        }
+      }
+    }
+
+    await ticketService.updateChildTicket(ticketId, formData);
+
     const updatedTickets = await ticketService.getAllTickets();
-
-  
     setTickets(updatedTickets);
-
-    // Reset editing state
     setEditingId(null);
-    setEditData({});
     setIsChildEditModalOpen(false);
   } catch (error) {
-    console.error('Failed to update ticket', error);
-    alert('Update failed');
+    console.error("Failed to update ticket", error);
+    alert("Update failed");
   }
 };
 
 
 
 
-
-  const handleCancel = () => {
-    setEditingId(null);
-    setEditData({});
-  };
 
   const handleDelete = async (id?: number) => {
     if (!id) return;
@@ -226,6 +373,21 @@ const handleupdatechild = async (ticketId: number) => {
     if (!searchsprint.trim()) return tickets;
     return tickets.filter(ticket => ticket.sprint.toLowerCase().includes(searchsprint.toLowerCase()));
   };
+
+
+   useEffect(() => {
+     const fetchSprints = async () => {
+       try {
+         const data = await getAllSprints();
+         setSprints(data);
+       } catch (error) {
+         console.error("Error fetching sprints:", error);
+       }
+     };
+     fetchSprints();
+   }, []);
+ 
+
 
   return (
     <div className="ticket-dashboard">
@@ -358,7 +520,7 @@ const handleupdatechild = async (ticketId: number) => {
   className="btn-icon icon-child"
   onClick={() => handleCreateChildClick(Number(ticket.id!))}
 >
-  <FaChild /> {/* 👈 Change icon here */}
+  <FaChild />
 </button>
                        
                         </td>
@@ -396,7 +558,9 @@ const handleupdatechild = async (ticketId: number) => {
     </>
   ) : (
     <>
-      <button className="btn-icon icon-edit" onClick={() => handleChildEditClick(child)}><FaEdit /></button>
+
+
+      <button className="btn-icon icon-edit" onClick={() => handleChildEditClick(child)}>  <FaEye /></button>
       <button className="btn-icon icon-delete" onClick={() => handleChildticketDelete(Number(child.id))}
 ><FaTrash /></button>
     </>
@@ -416,60 +580,10 @@ const handleupdatechild = async (ticketId: number) => {
         );
       })}
 
-   {selectedTicket && (
-  <div className="modal-overlay" onClick={() => setSelectedTicket(null)}>
-    <div className="modal-scrollable-content">
-    <div className="modal-content" onClick={e => e.stopPropagation()}>
-      <h3 className="modal-title">
-        #TicketID {selectedTicket.id}: {selectedTicket.title}
-      </h3>
+ 
 
-      <div className="modal-section">
-        <h4>Status</h4>
-        <p><strong>Status:</strong> {selectedTicket.status}</p>
-        {/* <p><strong>Resolution:</strong> {selectedTicket.resolution || 'Unresolved'}</p> */}
-      </div>
 
-      <div className="modal-section">
-        <h4>Details</h4>
-        <p><strong>Type:</strong> {selectedTicket.type}</p>
-        {/* <p><strong>Priority:</strong> {selectedTicket.priority}</p>
-        <p><strong>Submitted by:</strong> {selectedTicket.ownedby}</p> */}
-        <p><strong>Owned by:</strong> {selectedTicket.ownedby}</p>
-        <p><strong>Sprint:</strong> {selectedTicket.sprint}</p>
-        <p><strong>Start Date:</strong> {new Date(selectedTicket.startdate).toLocaleString()}</p>
-        <p><strong>End Date:</strong> {new Date(selectedTicket.enddate).toLocaleString()}</p>
-      </div>
 
-      <div className="modal-section">
-        <h4>Description</h4>
-        <p>{selectedTicket.description}</p>
-      </div>
-
-      <div className="modal-section">
-        <h4>Attachment</h4>
-        <p>
-          {selectedTicket.attachment ? (
-            <a
-              href={`http://localhost:5000/uploads/${selectedTicket.attachment}`}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              {selectedTicket.attachment}
-            </a>
-          ) : (
-            'No file'
-          )}
-        </p>
-      </div>
-
-      <button className="close-btn" onClick={() => setSelectedTicket(null)}>
-        Close
-      </button>
-    </div>
-    </div>
-  </div>
-)}
 {isEditModalOpen && (
   <div className="modal-overlay" onClick={() => setIsEditModalOpen(false)}>
     <div className="modal-scrollable-content">
@@ -501,7 +615,28 @@ const handleupdatechild = async (ticketId: number) => {
               />
             )}
           </div>
-
+  <div className="modal-section">
+    <label>Description:</label>
+    {!editField.description ? (
+      <span
+        onClick={() => {
+          setEditField((prev) => ({ ...prev, description: true }));
+          setIsEditing(true);
+        }}
+        style={{ cursor: "pointer" }}
+      >
+        {editData.description || "Click to edit"}
+      </span>
+    ) : (
+      <textarea
+        name="description"
+        value={editData.description || ""}
+        onChange={handleEditChange}
+        onBlur={() => setEditField((prev) => ({ ...prev, description: false }))}
+        autoFocus
+      />
+    )}
+  </div>
           <div className="modal-section">
             <label>Type:</label>
             {!editField.type ? (
@@ -515,14 +650,19 @@ const handleupdatechild = async (ticketId: number) => {
                 {editData.type || "Click to edit"}
               </span>
             ) : (
-              <input
-                type="text"
-                name="type"
-                value={editData.type || ""}
-                onChange={handleEditChange}
-                onBlur={() => setEditField((prev) => ({ ...prev, type: false }))}
-                autoFocus
-              />
+               <select
+      name="type"
+      value={editData.type || ""}
+       onChange={handleEditChange}
+      onBlur={() => setEditField((prev) => ({ ...prev, type: false }))}
+      autoFocus
+    >
+       {ticketTypes.map((type) => (
+        <option key={type} value={type}>
+          {type}
+        </option>
+      ))}
+    </select>
             )}
           </div>
         </div>
@@ -542,14 +682,20 @@ const handleupdatechild = async (ticketId: number) => {
                 {editData.priority || "Click to edit"}
               </span>
             ) : (
-              <input
-                type="text"
+              <select
+              
                 name="priority"
                 value={editData.priority || ""}
                 onChange={handleEditChange}
                 onBlur={() => setEditField((prev) => ({ ...prev, priority: false }))}
                 autoFocus
-              />
+              >
+                {priorities.map((priority)=>(
+                  <option key={priority} value={priority}>
+                    {priority}
+                  </option>
+                ))}
+                </select>
             )}
           </div>
 
@@ -566,20 +712,26 @@ const handleupdatechild = async (ticketId: number) => {
                 {editData.status || "Click to edit"}
               </span>
             ) : (
-              <input
-                type="text"
+              <select
+            
                 name="status"
                 value={editData.status || ""}
                 onChange={handleEditChange}
                 onBlur={() => setEditField((prev) => ({ ...prev, status: false }))}
                 autoFocus
-              />
+              >
+                {statuses.map((status)=>(
+                  <option key={status} value={status}>
+                    {status}
+                  </option>
+                ))}
+                </select>
             )}
           </div>
-        </div>
+    
 
         {/* Sprint & Start Date */}
-        <div className="modal-row">
+    
           <div className="modal-section">
             <label>Sprint:</label>
             {!editField.sprint ? (
@@ -590,20 +742,28 @@ const handleupdatechild = async (ticketId: number) => {
                 }}
                 style={{ cursor: "pointer" }}
               >
-                {editData.sprint || "Click to edit"}
+                {editData.sprint || "add the sprint"}
               </span>
             ) : (
-              <input
-                type="text"
+              <select
+              
                 name="sprint"
                 value={editData.sprint || ""}
                 onChange={handleEditChange}
                 onBlur={() => setEditField((prev) => ({ ...prev, sprint: false }))}
                 autoFocus
-              />
+              >
+              {sprints.map((sprint)=>(
+                <option key={sprint.id} value={sprint.id}>
+                  {sprint.sprintname}
+                </option>
+              ))}
+               </select>
             )}
+           
           </div>
-
+    </div>
+          <div className="modal-row">
           <div className="modal-section">
             <label>Start Date:</label>
             {!editField.startdate ? (
@@ -627,10 +787,10 @@ const handleupdatechild = async (ticketId: number) => {
               />
             )}
           </div>
-        </div>
+     
 
         {/* End Date */}
-        <div className="modal-row">
+      
           <div className="modal-section">
             <label>End Date:</label>
             {!editField.enddate ? (
@@ -655,6 +815,219 @@ const handleupdatechild = async (ticketId: number) => {
             )}
           </div>
 
+
+       
+  <div className="modal-section">
+    <label>Reporting Manager:</label>
+    {!editField.reportingmanager ? (
+      <span
+        onClick={() => {
+          setEditField((prev) => ({ ...prev, reportingmanager: true }));
+          setIsEditing(true);
+        }}
+        style={{ cursor: "pointer" }}
+      >
+        {editData.reportingmanager || "Click to edit"}
+      </span>
+    ) : (
+      <input
+        type="text" 
+      
+        name="reportingmanager"
+        value={editData.reportingmanager || ""}
+        onChange={handleEditChange}
+        onBlur={() => setEditField((prev) => ({ ...prev, reportingmanager: false }))}
+        autoFocus
+      />
+    )}
+  </div>
+   </div>
+
+      <div className="modal-row">
+  <div className="modal-section">
+    <label>Comments:</label>
+    {!editField.comments ? (
+      <span
+        onClick={() => {
+          setEditField((prev) => ({ ...prev, comments: true }));
+          setIsEditing(true);
+        }}
+        style={{ cursor: "pointer" }}
+      >
+        {editData.comments || "Click to edit"}
+      </span>
+    ) : (
+      <textarea
+        name="comments"
+        value={editData.comments || ""}
+        onChange={handleEditChange}
+        onBlur={() => setEditField((prev) => ({ ...prev, comments: false }))}
+        autoFocus
+      />
+    )}
+  </div>
+
+
+ <div className="modal-section">
+  <label>Assignee:</label>
+  {!editField.ownedby ? (
+    <span
+      onClick={() => {
+        setEditField((prev) => ({ ...prev, ownedby: true }));
+        setIsEditing(true);
+      }}
+      style={{ cursor: "pointer" }}
+    >
+      {editData.ownedby || "Click to edit"}
+    </span>
+  ) : (
+    <select
+      name="ownedby"
+      value={editData.ownedby || ""}
+      onChange={handleEditChange}
+      onBlur={() => setEditField((prev) => ({ ...prev, ownedby: false }))}
+      autoFocus
+    >
+      <option value="">Select Owner</option>
+      {user.map((u) => (
+        <option key={u.userId} value={u.username}>
+          {u.username}
+        </option>
+      ))}
+    </select>
+  )}
+</div>
+
+
+
+
+
+{/* <div className="modal-row">
+  <div className="modal-section">
+    <label>Attachments:</label>
+    <div className="file-input-box">
+      <input
+        type="file"
+        name="attachments"
+        multiple
+        onChange={handleEditChange}
+      />
+    </div>
+  </div>
+</div> */}
+
+<div className="attach">
+  <label>Attachments:</label>
+  <div className="file-input-box">
+    <input
+      type="file"
+      name="attachments"
+      multiple
+        onChange={(e) => {
+      handleEditChange(e);
+      setIsEditing(true); // ✅ This will make Save button appear
+    }}
+      
+    />
+  </div>
+
+  {/* <div className="attachments-container">
+    {editData.attachments && editData.attachments.length > 0 ? (
+      editData.attachments.map((fileOrName, idx) => {
+        const fileName =
+          typeof fileOrName === "string" ? fileOrName : fileOrName.name;
+        const fileUrl =
+          typeof fileOrName === "string"
+            ? `http://localhost:5000/uploads/${fileOrName}`
+            : "#";
+        const fileSize =
+          fileOrName instanceof File
+            ? `${(fileOrName.size / 1024 / 1024).toFixed(2)} MB`
+            : "—";
+
+        return (
+
+          <div className='attach-item-outerbox'>
+          <div className="attachment-item" key={idx}>
+            <div className="file-details">
+              <div className="file-name">{fileName}</div>
+              <div className="file-meta">{fileSize}</div>
+            </div>
+            <div className="file-actions">
+              <a href={fileUrl} target="_blank" rel="noopener noreferrer">⬇</a>
+              <button
+                onClick={() =>
+                  setEditData((prev) => ({
+                    ...prev,
+                    attachments: prev.attachments?.filter((_, i) => i !== idx),
+                  }))
+                }
+              >
+                🗑
+              </button>
+            </div>
+          </div>
+          </div>
+        );
+      })
+    ) : (
+      <div className="no-attachments">No attachments</div>
+    )}
+  </div> */}
+</div>
+
+
+
+
+
+
+</div>
+<div className='box'>
+<div className="attachments-container">
+    {editData.attachments && editData.attachments.length > 0 ? (
+      editData.attachments.map((fileOrName, idx) => {
+        const fileName =
+          typeof fileOrName === "string" ? fileOrName : fileOrName.name;
+        const fileUrl =
+          typeof fileOrName === "string"
+            ? `http://localhost:5000/uploads/${fileOrName}`
+            : "#";
+        // const fileSize =
+        //   fileOrName instanceof File
+        //     ? `${(fileOrName.size / 1024 / 1024).toFixed(2)} MB`
+        //     : "—";
+
+        return (
+
+          <div className='attach-item-outerbox'>
+          <div className="attachment-item" key={idx}>
+            <div className="file-details">
+              <div className="file-name">{fileName}</div>
+              {/* <div className="file-meta">{fileSize}</div> */}
+            </div>
+            <div className="file-actions">
+              <a href={fileUrl} target="_blank" rel="noopener noreferrer">⬇</a>
+              <button
+                onClick={() =>
+                  setEditData((prev) => ({
+                    ...prev,
+                    attachments: prev.attachments?.filter((_, i) => i !== idx),
+                  }))
+                }
+              >
+                🗑
+              </button>
+            </div>
+          </div>
+          </div>
+        );
+      })
+    ) : (
+      <div className="no-attachments">No attachments</div>
+    )}
+  </div>
+</div>
+      <div className="modal-row">
           <div className="modal-section">{/* leave empty or add more */}</div>
         </div>
 
@@ -723,7 +1096,28 @@ const handleupdatechild = async (ticketId: number) => {
               />
             )}
           </div>
-
+  <div className="modal-section">
+    <label>Description:</label>
+    {!editField.description ? (
+      <span
+        onClick={() => {
+          setEditField((prev) => ({ ...prev, description: true }));
+          setIsEditing(true);
+        }}
+        style={{ cursor: "pointer" }}
+      >
+        {editData.description || "Click to edit"}
+      </span>
+    ) : (
+      <textarea
+        name="description"
+        value={editData.description || ""}
+        onChange={handleEditChange}
+        onBlur={() => setEditField((prev) => ({ ...prev, description: false }))}
+        autoFocus
+      />
+    )}
+  </div>
           <div className="modal-section">
             <label>Type:</label>
             {!editField.type ? (
@@ -737,19 +1131,24 @@ const handleupdatechild = async (ticketId: number) => {
                 {editData.type || "Click to edit"}
               </span>
             ) : (
-              <input
-                type="text"
-                name="type"
-                value={editData.type || ""}
-                onChange={handleEditChange}
-                onBlur={() => setEditField((prev) => ({ ...prev, type: false }))}
-                autoFocus
-              />
+               <select
+      name="type"
+      value={editData.type || ""}
+       onChange={handleEditChange}
+      onBlur={() => setEditField((prev) => ({ ...prev, type: false }))}
+      autoFocus
+    >
+       {ticketTypes.map((type) => (
+        <option key={type} value={type}>
+          {type}
+        </option>
+      ))}
+    </select>
             )}
           </div>
         </div>
 
-        {/* Row 2 */}
+        {/* Priority & Status */}
         <div className="modal-row">
           <div className="modal-section">
             <label>Priority:</label>
@@ -764,14 +1163,20 @@ const handleupdatechild = async (ticketId: number) => {
                 {editData.priority || "Click to edit"}
               </span>
             ) : (
-              <input
-                type="text"
+              <select
+              
                 name="priority"
                 value={editData.priority || ""}
                 onChange={handleEditChange}
                 onBlur={() => setEditField((prev) => ({ ...prev, priority: false }))}
                 autoFocus
-              />
+              >
+                {priorities.map((priority)=>(
+                  <option key={priority} value={priority}>
+                    {priority}
+                  </option>
+                ))}
+                </select>
             )}
           </div>
 
@@ -788,20 +1193,26 @@ const handleupdatechild = async (ticketId: number) => {
                 {editData.status || "Click to edit"}
               </span>
             ) : (
-              <input
-                type="text"
+              <select
+            
                 name="status"
                 value={editData.status || ""}
                 onChange={handleEditChange}
                 onBlur={() => setEditField((prev) => ({ ...prev, status: false }))}
                 autoFocus
-              />
+              >
+                {statuses.map((status)=>(
+                  <option key={status} value={status}>
+                    {status}
+                  </option>
+                ))}
+                </select>
             )}
           </div>
-        </div>
+    
 
-        {/* Row 3 */}
-        <div className="modal-row">
+        {/* Sprint & Start Date */}
+    
           <div className="modal-section">
             <label>Sprint:</label>
             {!editField.sprint ? (
@@ -812,20 +1223,28 @@ const handleupdatechild = async (ticketId: number) => {
                 }}
                 style={{ cursor: "pointer" }}
               >
-                {editData.sprint || "Click to edit"}
+                {editData.sprint || "add the sprint"}
               </span>
             ) : (
-              <input
-                type="text"
+              <select
+              
                 name="sprint"
                 value={editData.sprint || ""}
                 onChange={handleEditChange}
                 onBlur={() => setEditField((prev) => ({ ...prev, sprint: false }))}
                 autoFocus
-              />
+              >
+              {sprints.map((sprint)=>(
+                <option key={sprint.id} value={sprint.id}>
+                  {sprint.sprintname}
+                </option>
+              ))}
+               </select>
             )}
+           
           </div>
-
+    </div>
+          <div className="modal-row">
           <div className="modal-section">
             <label>Start Date:</label>
             {!editField.startdate ? (
@@ -849,10 +1268,10 @@ const handleupdatechild = async (ticketId: number) => {
               />
             )}
           </div>
-        </div>
+     
 
-        {/* Row 4 */}
-        <div className="modal-row">
+        {/* End Date */}
+      
           <div className="modal-section">
             <label>End Date:</label>
             {!editField.enddate ? (
@@ -876,8 +1295,172 @@ const handleupdatechild = async (ticketId: number) => {
               />
             )}
           </div>
-        </div>
 
+
+       
+  <div className="modal-section">
+    <label>Reporting Manager:</label>
+    {!editField.reportingmanager ? (
+      <span
+        onClick={() => {
+          setEditField((prev) => ({ ...prev, reportingmanager: true }));
+          setIsEditing(true);
+        }}
+        style={{ cursor: "pointer" }}
+      >
+        {editData.reportingmanager || "Click to edit"}
+      </span>
+    ) : (
+      <input
+        type="text" 
+      
+        name="reportingmanager"
+        value={editData.reportingmanager || ""}
+        onChange={handleEditChange}
+        onBlur={() => setEditField((prev) => ({ ...prev, reportingmanager: false }))}
+        autoFocus
+      />
+    )}
+  </div>
+   </div>
+
+      <div className="modal-row">
+  <div className="modal-section">
+    <label>Comments:</label>
+    {!editField.comments ? (
+      <span
+        onClick={() => {
+          setEditField((prev) => ({ ...prev, comments: true }));
+          setIsEditing(true);
+        }}
+        style={{ cursor: "pointer" }}
+      >
+        {editData.comments || "Click to edit"}
+      </span>
+    ) : (
+      <textarea
+        name="comments"
+        value={editData.comments || ""}
+        onChange={handleEditChange}
+        onBlur={() => setEditField((prev) => ({ ...prev, comments: false }))}
+        autoFocus
+      />
+    )}
+  </div>
+
+
+  <div className="modal-section">
+  <label>Assignee:</label>
+  {!editField.ownedby ? (
+    <span
+      onClick={() => {
+        setEditField((prev) => ({ ...prev, ownedby: true }));
+        setIsEditing(true);
+      }}
+      style={{ cursor: "pointer" }}
+    >
+      {editData.ownedby || "Click to edit"}
+    </span>
+  ) : (
+    <select
+      name="ownedby"
+      value={editData.ownedby || ""}
+      onChange={handleEditChange}
+      onBlur={() => setEditField((prev) => ({ ...prev, ownedby: false }))}
+      autoFocus
+    >
+      <option value="">Select Owner</option>
+      {user.map((u) => (
+        <option key={u.userId} value={u.username}>
+          {u.username}
+        </option>
+      ))}
+    </select>
+  )}
+  </div>
+
+
+
+
+
+{/* <div className="modal-row">
+  <div className="modal-section">
+    <label>Attachments:</label>
+    <div className="file-input-box">
+      <input
+        type="file"
+        name="attachments"
+        multiple
+        onChange={handleEditChange}
+      />
+    </div>
+  </div>
+</div> */}
+
+<div className="attach">
+  <label>Attachments:</label>
+  <div className="file-input-box">
+    <input
+      type="file"
+      name="attachments"
+      multiple
+    onChange={(e) => {
+      handleEditChange(e);
+      setIsEditing(true); 
+    }}
+    />
+  </div>
+
+
+</div>
+
+
+
+
+
+
+</div>
+<div className='box'>
+<div className="attachments-container">
+    {editData.attachments && editData.attachments.length > 0 ? (
+      editData.attachments.map((fileOrName, idx) => {
+        const fileName =
+          typeof fileOrName === "string" ? fileOrName : fileOrName.name;
+        const fileUrl =
+          typeof fileOrName === "string"
+            ? `http://localhost:5000/uploads/${fileOrName}`
+            : "#";
+     
+        return (
+
+          <div className='attach-item-outerbox'>
+          <div className="attachment-item" key={idx}>
+            <div className="file-details">
+              <div className="file-name">{fileName}</div>
+              {/* <div className="file-meta">{fileSize}</div> */}
+            </div>
+            <div className="file-actions">
+              <a href={fileUrl} target="_blank" rel="noopener noreferrer">⬇</a>
+              <button
+                onClick={() =>
+                  setEditData((prev) => ({
+                    ...prev,
+                    attachments: prev.attachments?.filter((_, i) => i !== idx),
+                  }))
+                }
+              >
+                🗑
+              </button>
+            </div>
+          </div>
+          </div>
+        );
+      })
+    ) : (
+      <div className="no-attachments">No attachments</div>
+    )}
+  </div>
+</div>
         {/* Save/Cancel Buttons */}
         {isEditing && (
           <div className="modal-buttons">

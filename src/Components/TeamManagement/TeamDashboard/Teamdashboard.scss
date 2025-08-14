@@ -4,13 +4,15 @@
   background: #fff;
     margin-top: -19px;
     margin-left: -3px;
+    position: relative;
+    top: 50px;
 
-  .header {
+  .team-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
     margin-bottom: 16px;
-
+position: relative;
     .heading {
       font-size: 15px;
       font-weight: 600;

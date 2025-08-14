@@ -9,6 +9,7 @@ import { teamService } from "./TeamManagement.service";
 import { projectService } from "../ProjectManagement/ProjectMangement.service";
 import { fetchUsers } from "../UserManagement/UserMangement.service";
 import { useNotification } from "../../Context/NotificationContext";
+import { socket } from "../../socket";
 
 
 
@@ -42,6 +43,10 @@ const TeamCreationForm: React.FC = () => {
   const [projects, setProjects] = useState<ProjectOption[]>([]);
   const navigate = useNavigate();
 // const { addTeamNotification } = useNotification();
+
+
+  
+
   useEffect(() => {
     const loadData = async () => {
       try {
@@ -134,31 +139,49 @@ const TeamCreationForm: React.FC = () => {
 //   }
 // };
 const { addNotification } = useNotification();
-const handleSubmit = async (e: React.FormEvent) => {
-  e.preventDefault();
-  try {
-    const cleanUserIds = formData.userIds.filter((id) => id !== 0);
-    await teamService.createTeamWithUsers({
-      ...formData,
-      userIds: cleanUserIds,
+ useEffect(() => {
+    socket.on("team:created", (team) => {
+      console.log("WebSocket received:", team);
+
+      addNotification({
+        id: Date.now(),
+        name: "team",
+        message: `Team "${team.teamName}" created and ${team.Users.length} user(s) assigned.`,
+        time: new Date().toLocaleTimeString(),
+        avatar: "https://cdn-icons-png.flaticon.com/512/1053/1053244.png",
+      });
     });
 
+    return () => {
+      socket.off("team:created"); // cleanup listener
+    };
+  }, [addNotification]);
 
-    addNotification({
-      id: Date.now(),
-      name: "team",
-      message: `Team "${formData.teamName}" created and ${cleanUserIds.length} user(s) assigned.`,
-      time: new Date().toLocaleTimeString(),
-      avatar: "https://cdn-icons-png.flaticon.com/512/1053/1053244.png", // or any system/avatar icon
-    });
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
 
-    alert("Team created successfully!");
-    navigate("/team/list");
-  } catch (error) {
-    console.error("Error creating team:", error);
-    alert("Failed to create team");
-  }
-};
+    try {
+      const cleanUserIds = formData.userIds.filter((id) => id !== 0);
+      const createdTeam = await teamService.createTeamWithUsers({
+        ...formData,
+        userIds: cleanUserIds,
+      });
+
+      // Optional: immediate feedback via API response
+      addNotification({
+        id: Date.now(),
+        name: "team",
+        message: `Team "${formData.teamName}" created and ${cleanUserIds.length} user(s) assigned.`,
+        time: new Date().toLocaleTimeString(),
+        avatar: "https://cdn-icons-png.flaticon.com/512/1053/1053244.png",
+      });
+
+      navigate("/team/list");
+    } catch (error) {
+      console.error("Error creating team:", error);
+      alert("Failed to create team");
+    }
+  };
 
 
   // const handleSubmit = async (e: React.FormEvent) => {
