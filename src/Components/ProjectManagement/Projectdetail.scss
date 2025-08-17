@@ -1,0 +1,111 @@
+.project-detail {
+  padding: 24px;
+  max-width: 1200px;
+  margin: 0 auto;
+
+  .header {
+    background: #fff;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    border-radius: 16px;
+    padding: 24px;
+    margin-bottom: 24px;
+
+    h1 {
+      font-size: 24px;
+      font-weight: 700;
+      color: #2d2d2d;
+    }
+
+    p {
+      margin-top: 8px;
+      color: #6b7280;
+      font-size: 16px;
+    }
+  }
+
+  .team-card {
+    background: #f9fafb;
+    border: 1px solid #e5e7eb;
+    border-radius: 16px;
+    padding: 16px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+    margin-bottom: 24px;
+
+    .team-header {
+      display: flex;
+      align-items: center;
+      margin-bottom: 16px;
+
+      svg {
+        width: 20px;
+        height: 20px;
+        color: #2563eb;
+        margin-right: 8px;
+      }
+
+      h2 {
+        font-size: 18px;
+        font-weight: 600;
+        color: #1f2937;
+      }
+    }
+
+    .users-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 16px;
+
+      .user-card {
+        display: flex;
+        align-items: center;
+        padding: 12px;
+        background: #fff;
+        border-radius: 12px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+        transition: box-shadow 0.2s ease;
+
+        &:hover {
+          box-shadow: 0 3px 6px rgba(0, 0, 0, 0.12);
+        }
+
+        .avatar {
+          width: 40px;
+          height: 40px;
+          border-radius: 50%;
+          background: #dbeafe;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          color: #1d4ed8;
+          font-weight: 700;
+          margin-right: 12px;
+          font-size: 16px;
+        }
+
+        .info {
+          p {
+            margin: 0;
+
+            &.name {
+              font-weight: 500;
+              color: #111827;
+            }
+
+            &.email {
+              display: flex;
+              align-items: center;
+              font-size: 14px;
+              color: #6b7280;
+
+              svg {
+                width: 14px;
+                height: 14px;
+                margin-right: 4px;
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

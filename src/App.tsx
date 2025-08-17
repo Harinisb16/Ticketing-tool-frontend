@@ -26,6 +26,8 @@ import './index.css';
 import TeamsPage from './Components/TeamManagement/TeamDashboard/Teamdashboard';
 import TeamDashboard from './Components/TeamManagement/TeamDashboard/Teamdashboard';
 import { ProjectManagement } from './Components/ProjectManagement/ProjectManagement';
+import ProjectDetail from './Components/ProjectManagement/Projectdetails';
+
 
 function App() {
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
@@ -54,7 +56,7 @@ function App() {
                         <Route path="/users/add" element={<AddUserForm />} />
                         <Route path="/team/list" element={<TeamManagement />} />
                         <Route path="/teamdashboard" element={<TeamDashboard />} />
-
+                       <Route path="/projectdetail/:id" element={<ProjectDetail />} />
    <Route path="/project" element={<ProjectManagement />} />
                         <Route path="/teams/add" element={<TeamCreationForm />} />
                         <Route path="/sprint/details" element={<SprintManagement />} />

@@ -4,6 +4,7 @@
     justify-content: space-between;
 
 }
+
 .create-btn{
       background: rgb(64, 64, 252);
     color: white;
@@ -50,7 +51,7 @@
       padding: 10px;
       border: 1px solid #ddd;
       border-radius: 5px;
-
+    font-size: 13px;
       .project-type {
         font-size: 18px;
       }
@@ -61,7 +62,7 @@
         flex-direction: column;
 
         .project-name {
-          font-weight: bold;
+          font-weight: 600;
         }
         .project-code {
           font-size: 12px;
@@ -87,4 +88,248 @@
       }
     }
   }
+
+  /* ProjectManagement.scss */
+.modal {
+    background: white;
+    padding: 12px;
+    border-radius: 0px;
+    width: 434px;
+    max-width: 90%;
+    font-size: 13px;
+    height: 278px;
+    margin-top: 107px;
+    margin-left: 435px;
+    display: flex
+;
+    flex-direction: column;
+    margin-bottom: 53px;
+    border-bottom: -24px;
+    gap: 6px;    
+    
+    
+.project-heading {
+     font-size: 14px;
+    font-weight: 500;
+    display: flex
+;
+    justify-content: center;
+}
+}
+
+.modal input,
+.modal textarea {
+
+  width: 100%;
+  padding: 6px;        /* reduced from 8px */
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  font-size: 11px; 
+      margin-top: 18px;
+      /* smaller font */
+}
+
+.modal textarea {
+  min-height: 60px;    /* keep textarea smaller */
+  resize: vertical;    /* allow expand if needed */
+}
+
+.modal-actions { 
+  display: flex; justify-content: flex-end; gap: 10px;
+    margin-top: 45px; }
+   .modal-actions button { 
+    padding: 6px 12px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    background: #cecedc;
+    font-size: 10px;
+    font-weight: bold;
+    color: #ffffff; } 
+    .modal-actions button:last-child { 
+      background-color: #0b5ed7; 
+          font-size: 10px;
+    font-weight: bold;
+      color: white; }
+
+
+      .project-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 15px;
+}
+
+.project-card {
+  background: #fff;
+  border-radius: 10px;
+  padding: 15px;
+  box-shadow: 0 3px 6px rgba(0,0,0,0.1);
+  cursor: pointer;
+  transition: transform 0.2s ease;
+  display: flex;
+  gap: 10px;
+
+  &:hover {
+    transform: translateY(-3px);
+  }
+
+  .project-icon {
+    font-size: 30px;
+  }
+
+  .project-info {
+    flex: 1;
+
+    h4 {
+      margin: 0;
+    }
+
+    .client {
+      font-size: 13px;
+      color: #666;
+    }
+
+    .desc {
+      font-size: 12px;
+      color: #888;
+      margin: 5px 0;
+    }
+
+    .team {
+      display: flex;
+      gap: 5px;
+      margin-top: 8px;
+
+      .team-member {
+        width: 28px;
+        height: 28px;
+        background: #0b5ed7;
+        color: white;
+        font-size: 12px;
+        font-weight: bold;
+        border-radius: 50%;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+      }
+    }
+  }
+}
+
+.project-details {
+  width: 600px;
+  max-width: 90%;
+
+  .modal-header {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+
+    .project-icon-large {
+      font-size: 40px;
+    }
+
+    .client {
+      font-size: 14px;
+      color: #555;
+    }
+  }
+
+  .team-list {
+    margin-top: 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+
+    .team-card {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #f8f8f8;
+      padding: 8px;
+      border-radius: 6px;
+
+      .avatar {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        background: #0b5ed7;
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+      }
+
+      .member-info {
+        .name {
+          font-weight: bold;
+        }
+        .role {
+          font-size: 12px;
+          color: #777;
+        }
+      }
+    }
+  }
+}
+
+.modal {
+    background: #fff;
+    padding: 20px;
+    border-radius: 0px;
+    height: 489px;
+    font-size: 12px;
+    margin-left: 289px;
+    top: -62px;
+    max-width: 787px;
+    width: 188%;
+}
+
+.project-users {
+  margin-top: 15px;
+}
+
+.user-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.user-item {
+  display: flex;
+  align-items: center;
+  margin: 8px 0;
+  background: #f9f9f9;
+  padding: 8px;
+  border-radius: 8px;
+}
+
+.user-avatar {
+  width: 40px;
+  height: 40px;
+  background: #007bff;
+  color: #fff;
+  font-weight: bold;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  margin-right: 10px;
+}
+
+.user-details {
+  display: flex;
+  flex-direction: column;
+}
+
+.user-name {
+  font-weight: 600;
+}
+
+.user-email {
+  font-size: 0.85rem;
+  color: #666;
+}
+
 }

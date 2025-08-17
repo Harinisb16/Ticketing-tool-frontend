@@ -16,6 +16,7 @@ const UserDashboard: React.FC = () => {
   const [users, setUsers] = useState<User[]>([]);
   const [teams, setTeams] = useState<TeamFormInputs[]>([]);
   const [projects, setProjects] = useState<Project[]>([]);
+const totalCount = users.length + teams.length + projects.length || 1;
 
   useEffect(() => {
     const loadData = async () => {
@@ -46,6 +47,9 @@ const UserDashboard: React.FC = () => {
       },
     ],
   };
+const userPercent = Math.round((users.length / totalCount) * 100);
+const teamPercent = Math.round((teams.length / totalCount) * 100);
+const projectPercent = Math.round((projects.length / totalCount) * 100);
 
   return (
     <div className="dashboard-container">
@@ -67,54 +71,35 @@ const UserDashboard: React.FC = () => {
         </div>
       </div>
 <div></div>
-      {/* Individual Doughnut Charts */}
-      <div className="chart-grid">
-        <div className="chart-item">
-          <h4>Users</h4>
-          <Doughnut
-            data={{
-              labels: ['Users'],
-              datasets: [
-                {
-                  data: [users.length],
-                  backgroundColor: ['#36A2EB'],
-                  borderWidth: 1,
-                },
-              ],
-            }}
-          />
-        </div>
-        <div className="chart-item">
-          <h4>Teams</h4>
-          <Doughnut
-            data={{
-              labels: ['Teams'],
-              datasets: [
-                {
-                  data: [teams.length],
-                  backgroundColor: ['#FFCE56'],
-                  borderWidth: 1,
-                },
-              ],
-            }}
-          />
-        </div>
-        <div className="chart-item">
-          <h4>Projects</h4>
-          <Doughnut
-            data={{
-              labels: ['Projects'],
-              datasets: [
-                {
-                  data: [projects.length],
-                  backgroundColor: ['#FF6384'],
-                  borderWidth: 1,
-                },
-              ],
-            }}
-          />
-        </div>
+
+<div className="task-progress">
+  <div className="progress-item blue">
+    <div className="label">Users ({users.length})</div>
+    <div className="bar blue">
+      <div className="fill" style={{ width: `${userPercent}%` }}>
+        {userPercent}%
       </div>
+    </div>
+  </div>
+
+  <div className="progress-item purple">
+    <div className="label">Teams ({teams.length})</div>
+    <div className="bar purple">
+      <div className="fill" style={{ width: `${teamPercent}%` }}>
+        {teamPercent}%
+      </div>
+    </div>
+  </div>
+
+  <div className="progress-item pink">
+    <div className="label">Projects ({projects.length})</div>
+    <div className="bar pink">
+      <div className="fill" style={{ width: `${projectPercent}%` }}>
+        {projectPercent}%
+      </div>
+    </div>
+  </div>
+</div>
 
       {/* Overview Bar Chart */}
       <div className="chart-card">

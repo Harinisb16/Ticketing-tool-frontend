@@ -1,6 +1,6 @@
 // src/services/projectService.ts
 import axios from "axios";
-import type { Project } from "../../Model/project.model";
+import type { CreateProjectDto, Project, ProjectResponse } from "../../Model/project.model";
 
 const API_BASE = "http://localhost:5000/api/project";
 
@@ -8,11 +8,17 @@ export const fetchProject = async (): Promise<Project[]> => {
   const res = await axios.get<Project[]>(API_BASE);
   return res.data;
 };
-
-const createProject = async (project: Project): Promise<Project> => {
-  const res = await axios.post<Project>(API_BASE, project);
+const fetchbyProjectId = async (id: number): Promise<Project> => {
+  const res = await axios.get<Project>(`http://localhost:5173/api/project/${id}`);
   return res.data;
 };
+
+
+const createProject = async (project: CreateProjectDto): Promise<ProjectResponse> => {
+  const res = await axios.post<ProjectResponse>(API_BASE, project);
+  return res.data;
+};
+
 
 const updateProject = async (id: number, project: Project): Promise<Project> => {
   const res = await axios.put<Project>(`${API_BASE}/${id}`, project);
@@ -28,4 +34,5 @@ export const projectService = {
   createProject,
   updateProject,
   deleteProject,
+  fetchbyProjectId,
 };
