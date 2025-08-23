@@ -16,7 +16,7 @@ import { useNotification } from "../../Context/NotificationContext";
 import { socket } from "../../socket";
 
 
-import { fetchRoles, fetchUsers, type User } from "../UserManagement/UserMangement.service";
+import { fetchUsers, type User } from "../UserManagement/UserMangement.service";
 
 const ticketTypes = ["Bug", "Task", "Story", "Feature", "Epic"];
 const priorities = ["Low", "Medium", "High", "Critical"];
@@ -71,18 +71,18 @@ const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     return div.textContent || div.innerText || "";
   };
 
-  const handleDragOver = (e: React.DragEvent<HTMLDivElement>) => {
-    e.preventDefault();
-    setDragActive(true);
-  };
+  // const handleDragOver = (e: React.DragEvent<HTMLDivElement>) => {
+  //   e.preventDefault();
+  //   setDragActive(true);
+  // };
 
-  const handleDragLeave = () => {
-    setDragActive(false);
-  };
+  // const handleDragLeave = () => {
+  //   setDragActive(false);
+  // };
 
-  const handleDropzoneClick = () => {
-    fileInputRef.current?.click();
-  };
+  // const handleDropzoneClick = () => {
+  //   fileInputRef.current?.click();
+  // };
 const[user,setUser]=useState<User[]>([])
 useEffect(()=>{
 const getAlluser =async () => {
@@ -252,8 +252,23 @@ const { addNotification } = useNotification();
           </div>
         </div>
  <div className="form-group">
-          <label>Repoting Manager</label>
-          <textarea name="reportingmanager" value={formData.reportingmanager} onChange={handleChange} required />
+        <label>Reporting Manager:</label>
+<select
+  name="reportingmanager"
+  value={formData.reportingmanager}
+  onChange={handleChange}
+  required
+>
+  <option value="">-- Select Reporting Manager --</option>
+  {user
+    .filter((u) => typeof u.role !== "string" && u.role?.id === 1) // safe check
+    .map((u) => (
+      <option key={u.userId} value={u.username}>
+        {u.username}
+      </option>
+    ))}
+</select>
+
         </div>
         <div className="form-group">
           <label>Comments (styled text will be stripped)</label>
@@ -274,7 +289,7 @@ const { addNotification } = useNotification();
           {/* <input name="ownedby" value={formData.ownedby} onChange={handleChange} required /> */}
 
           <select name="ownedby" value={formData.ownedby} onChange={handleChange}>
-            <option>--select Assignee</option>
+            <option>--select Assignee--</option>
             {user.map((user)=>(
               <option key={user.userId}>{user.username}
                 </option>

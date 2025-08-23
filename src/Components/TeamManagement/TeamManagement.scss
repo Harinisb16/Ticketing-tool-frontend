@@ -28,6 +28,8 @@
     padding: 0.3rem 0.6rem;
     margin-left: 414px;
     border-color: black;
+
+    height: 35px;
     svg {
       margin-right: 0.4rem;
       color: #888;
@@ -36,8 +38,8 @@
     input {
       border: none;
       outline: none;
-      font-size: 13px;
-      width: 180px;
+      font-size: 11px;
+ width: 116px;
       background: transparent;
     }
   }
@@ -47,9 +49,11 @@
     color: white;
     border: none;
     padding: 0.5rem 1rem;
-    border-radius: 6px;
+    border-radius: 0px;
     display: flex;
     align-items: center;
+    font-size: 13px;
+    font-weight: 700;
     gap: 0.5rem;
     cursor: pointer;
 

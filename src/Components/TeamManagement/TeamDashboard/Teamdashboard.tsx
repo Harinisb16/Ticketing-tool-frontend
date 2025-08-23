@@ -140,11 +140,14 @@ const handleSubmit = async (e: React.FormEvent) => {
       <div className="team-header">
         <h1 className="heading">Teams</h1>
         <div className="actions-btn">
-          <button className="btn">Manage users</button>
+     {/* <button className="btn" onClick={() => navigate("/Project")}>
+  Manage users
+</button> */}
+
           <button className="btn" onClick={() => setIsModalOpen(true)}>
             Create team
           </button>
-          <button className="btn primary">Add people</button>
+          <button className="btn primary"  onClick={() => navigate("/profile")}> Manage users</button>
         </div>
       </div>
 
@@ -188,7 +191,7 @@ const handleSubmit = async (e: React.FormEvent) => {
       <h2 className="section-title">Teams</h2>
       <div className="team-header">
         <span></span>
-        <button className="browse-link">Browse all teams →</button>
+        {/* <button className="browse-link">Browse all teams →</button> */}
       </div>
    <div className="team-list">
   {teams.map((team, index) => (
@@ -210,9 +213,9 @@ const handleSubmit = async (e: React.FormEvent) => {
 </div>
 
 
-      <div className="show-all">
+      {/* <div className="show-all">
         <button>Show all your teams</button>
-      </div>
+      </div> */}
 
       {/* Modal */}
     {isModalOpen && (

@@ -18,7 +18,7 @@
 .project-management {
   padding: 20px;
 
-      margin-top: 23px;
+margin-top: 47px;
   .project-header {
     display: flex;
     justify-content: space-between;
@@ -275,15 +275,16 @@
 }
 
 .modal {
-    background: #fff;
+background: #fff;
     padding: 20px;
     border-radius: 0px;
-    height: 489px;
+    height: 286px;
     font-size: 12px;
     margin-left: 289px;
-    top: -62px;
-    max-width: 787px;
+    top: 5px;
+    max-width: 544px;
     width: 188%;
+    margin-left: 372px;
 }
 
 .project-users {

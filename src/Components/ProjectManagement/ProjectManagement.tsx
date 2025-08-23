@@ -5,14 +5,14 @@ import { projectService } from "./ProjectMangement.service";
 import type { CreateProjectDto, Project, ProjectResponse } from "../../Model/project.model";
 import type { TeamFormInputs,  } from "../../Model/team.model";
 import { teamService } from "../TeamManagement/TeamManagement.service";
-import { FaUserCircle } from "react-icons/fa";
+
 import { useNavigate } from "react-router-dom";
-import type { User } from "../../Model/user.model";
+
 
 export const ProjectManagement = () => {
   const [project, setProject] = useState<Project[]>([]);
   const [showModel, setShowModel] = useState(false);
-  const [showProjectModel, setShowProjectModel] = useState(false);
+  // const [showProjectModel, setShowProjectModel] = useState(false);
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const [teams, setTeams] = useState<TeamFormInputs[]>([]);
   const [newProject, setNewProject] = useState<CreateProjectDto>({
@@ -62,10 +62,7 @@ const navigate = useNavigate();
     }
   };
 
-  // Filter teams that belong to the selected project
-  const getProjectTeams = (projectId: number): TeamFormInputs[] => {
-    return teams.filter((team) => team.projectId === projectId);
-  };
+
 
   return (
     <div className="project-management">

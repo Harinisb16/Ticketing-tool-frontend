@@ -3,9 +3,9 @@
   background: white;
   border-radius: 8px;
 width: 123%;
-  
+  margin-top: 40px;
     max-width: 1010px;
-  margin: 20px auto;
+
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
 .p-4 {
     padding: 1.5rem !important;
@@ -245,7 +245,7 @@ width: 123%;
   .description-textarea {
     width: 50%;
     min-height: 80px;
-    resize: vertical; /* let user adjust height */
+    resize: vertical; 
     padding: 8px;
     font-size: 13px;
     border-radius: 4px;

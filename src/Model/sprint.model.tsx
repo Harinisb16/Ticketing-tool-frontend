@@ -1,7 +1,7 @@
 export type SprintStatus = "Planned" | "Active" | "Completed";
 
 export interface SprintFormData {
-  id?: number;
+  id?: number|string;
   sprintname: string;
  project: number | string;
   startdate: string;

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Chart as ChartJS, ArcElement, Tooltip, Legend, BarElement, CategoryScale, LinearScale } from 'chart.js';
-import { Doughnut, Bar } from 'react-chartjs-2';
+import {  Bar } from 'react-chartjs-2';
 import type { User } from '../../Model/user.model';
 import type { TeamFormInputs } from '../../Model/team.model';
 import type { Project } from '../../Model/project.model';

@@ -48,6 +48,25 @@ export const ticketService = {
     const response = await axios.get<Ticket>(`${API_URL}/${id}`);
     return response.data;
   },
+  getParentwithchildTicket: async (id: number): Promise<Ticket> => {
+    const response = await axios.get<Ticket>(`${API_URL}/parentwithchild/${id}`);
+    return response.data;
+  },
+  updateParentwithchildTicket: async (id: number, formData: FormData) => {
+    const response = await fetch(`${API_URL}/updateparentwithchild/${id}`, {
+      method: "PUT",
+      body: formData,
+    });
+
+    if (!response.ok) {
+      throw new Error("Failed to update ticket");
+    }
+
+    return response.json();
+  },
+
+
+
 
   updateTicket: async (
     id: number,
@@ -118,6 +137,19 @@ export const ticketService = {
   deleteChildTicket: async (id: number): Promise<void> => {
     await axios.delete(`${CHILD_API_URL}/childtickets/${id}`);
   },
+
+
+
+
+deleteAttachment: async (ticketId: number, fileName: string): Promise<void> => {
+  await axios.delete(`${API_URL}/${ticketId}/attachments/${encodeURIComponent(fileName)}`);
+},
+
+deleteAttachmentChilfile: async (ticketId: number, fileName: string): Promise<void> => {
+  await axios.delete(`${CHILD_API_URL}/childtickets/${ticketId}/attachments/${encodeURIComponent(fileName)}`);
+},
+
+
 };
 
 export default ticketService;

@@ -7,6 +7,7 @@
     max-width: 1003px;
   margin: 0 auto;
   font-size: 14px;
+      margin-top: 40px;
 
   h3 {
     font-size: 22px;
@@ -31,7 +32,7 @@
       border: 1px solid #ccc;
       border-radius: 6px;
       font-size: 14px;
-caret-color: #f02719;
+// caret-color: #f02719;
 
       &:focus {
         outline: none;
@@ -40,9 +41,9 @@ caret-color: #f02719;
 
 
     }
-input::placeholder{
-  color: #0037ad;
-}
+// input::placeholder{
+//   color: #0037ad;
+// }
 
   }
 

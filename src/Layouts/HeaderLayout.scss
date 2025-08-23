@@ -2,7 +2,7 @@
   position: fixed;
   width: -webkit-fill-available;
   padding: 0 20px;
-  z-index: 1000;
+  // z-index: 1000;
   background: white;
   height: 45px;
   display: flex;
@@ -12,6 +12,19 @@
   border-radius: 8px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
 
+  position: fixed;
+
+
+  z-index: 500; /* example */
+
+.avatar {
+ width: 32px;
+  height: 32px;
+  border-radius: 50%; /* makes it a circle */
+  object-fit: cover;  /* ensures image is not stretched */
+  cursor: pointer;
+  border: 2px solid #ddd; /* optional nice border */
+}
 
   .menu-icon {
     background: none;

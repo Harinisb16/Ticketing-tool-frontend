@@ -23,6 +23,7 @@ interface GroupedTickets {
 
 const TicketDashboard = () => {
   const navigate = useNavigate();
+  
   const [rotatingTickets, setRotatingTickets] = useState<Record<string|number, boolean>>({});
 const [isEditModalOpen, setIsEditModalOpen] = useState(false);
 const [isChildEditModalOpen, setIsChildEditModalOpen] = useState(false);
@@ -93,6 +94,15 @@ const [editField, setEditField] = useState({
   ownedby: false,
 });
 
+const [formData, setFormData] = useState<SprintFormData>({
+  sprintname: "",
+  project: "",
+  startdate: "",
+  enddate: "",
+  team: "",
+  status: "Planned",
+  goal: "",
+});
 const resetEditFields = () => {
   setEditField({
     title: false,
@@ -110,6 +120,17 @@ const resetEditFields = () => {
   });
   setIsEditing(false);
 };
+   useEffect(() => {
+    const fetchSprints = async () => {
+      try {
+        const data = await getAllSprints();
+        setSprints(data);
+      } catch (error) {
+        console.error("Error fetching sprints:", error);
+      }
+    };
+    fetchSprints();
+  }, []);
 
   useEffect(() => {
     const fetchTickets = async () => {
@@ -126,17 +147,40 @@ const resetEditFields = () => {
     fetchTickets();
   }, []);
 
+const filteredTickets = (tickets: Ticket[]) => {
+  if (!searchsprint.trim()) return tickets;
 
-  const groupedByUser = tickets.reduce((acc: GroupedTickets, ticket) => {
-    const user = ticket.ownedby || 'Unassigned';
-    if (!acc[user]) acc[user] = [];
-    acc[user].push(ticket);
-    return acc;
-  }, {});
+  const searchTerm = searchsprint.toLowerCase();
+
+  return tickets.filter(ticket => {
+    // Check ID match (convert to string)
+    const idMatch = ticket.id?.toString().includes(searchTerm);
+
+    // Check title match
+    const titleMatch = ticket.title?.toLowerCase().includes(searchTerm);
+
+    // Check sprint match
+    const sprintMatch = (ticket.sprint ?? '').toLowerCase().includes(searchTerm);
+
+    return idMatch || titleMatch || sprintMatch;
+  });
+};
+
+const visibleTickets = filteredTickets(tickets);
+
+const groupedByUser = visibleTickets.reduce((acc: GroupedTickets, ticket) => {
+  const user = ticket.ownedby || 'Unassigned';
+  if (!acc[user]) acc[user] = [];
+  acc[user].push(ticket);
+  return acc;
+}, {});
+
+
 
   const toggleGroup = (user: string) => {
     setExpandedGroups(prev => ({ ...prev, [user]: !prev[user] }));
   };
+
 
 
 const handleChildEditClick = (ticket: Ticket) => {
@@ -369,10 +413,10 @@ const handleupdatechild = async (ticketId: number) => {
     }
   };
 
-  const filteredTickets = (tickets: Ticket[]) => {
-    if (!searchsprint.trim()) return tickets;
-    return tickets.filter(ticket => ticket.sprint.toLowerCase().includes(searchsprint.toLowerCase()));
-  };
+  // const filteredTickets = (tickets: Ticket[]) => {
+  //   if (!searchsprint.trim()) return tickets;
+  //   return tickets.filter(ticket => ticket.sprint.toLowerCase().includes(searchsprint.toLowerCase()));
+  // };
 
 
    useEffect(() => {
@@ -393,85 +437,86 @@ const handleupdatechild = async (ticketId: number) => {
     <div className="ticket-dashboard">
     <div className="projectsprint">
       <ul>
-        <li className="project">
-          <Link to="/project-page">
-            <FaProjectDiagram style={{ marginRight: "5px" }} />
-            Project
-          </Link>
-        </li>
-        <li className="sprint">
-          <Link to="/sprint-page" onClick={() => navigate("/ticket/list")}>
+          <li className="sprint">
+          <Link to="/sprint-page" >
             <FaRunning style={{ marginRight: "5px" }} />
             Create ticket
           </Link>
         </li>
+        <li className="project">
+          <Link to="/project" >
+            <FaProjectDiagram style={{ marginRight: "5px" }}  />
+            Project
+          </Link>
+        </li>
+      
             <li className="sprint">
-          <Link to="/sprin" onClick={() => navigate("/tic")}>
+          <Link to="/sprint/details" >
             <FaRunning style={{ marginRight: "5px" }} />
             Sprint
           </Link>
         </li>
       </ul>
+       <div className="topbar-right">
+          <div className="search-box">
+            <FaSearch />
+          <input
+  type="text"
+  placeholder="Search by sprint..."
+  value={searchsprint}
+  onChange={e => setSearchsprint(e.target.value)}
+/>
+
+          </div>
+          {/* <button className="add-user-btn" onClick={() => navigate('/ticket/add')}>
+            <FaPlus /> Add Ticket
+          </button> */}
+        </div>
     </div>
       <div className="topbar">
         <h2>Ticket Management</h2>
         <div className="topbar-right">
-          <div className="search-box">
-            <FaSearch />
-            <input
-              type="text"
-              placeholder="Search by sprint..."
-              value={searchsprint}
-              onChange={e => setSearchsprint(e.target.value)}
-            />
-          </div>
-          <button className="add-user-btn" onClick={() => navigate('/ticket/add')}>
+      
+          {/* <button className="add-user-btn" onClick={() => navigate('/ticket/add')}>
             <FaPlus /> Add Ticket
-          </button>
+          </button> */}
         </div>
       </div>
+{Object.entries(groupedByUser).map(([user, userTickets]) => {
+  const ticketsToDisplay = filteredTickets(userTickets);
+  if (ticketsToDisplay.length === 0) return null;
 
-      {Object.entries(groupedByUser).map(([user, userTickets]) => {
-        const ticketsToDisplay = filteredTickets(userTickets);
-        if (ticketsToDisplay.length === 0) return null;
+  return (
+    <div className="user-group" key={user}>
+      <div className="user-header" onClick={() => toggleGroup(user)}>
+        {expandedGroups[user] ? <FaChevronDown /> : <FaChevronRight />}
+        <span className="user-name">{user}</span>
+        <span className="item-count">
+          Closed: {ticketsToDisplay.filter(t => t.status === 'Closed').length} | Open: {ticketsToDisplay.filter(t => t.status !== 'Closed').length}
+        </span>
+      </div>
 
-        return (
-          <div className="user-group" key={user}>
-              
-            <div className="user-header" onClick={() => toggleGroup(user)}>
-              
-              {expandedGroups[user] ? <FaChevronDown /> : <FaChevronRight />}
-              
-              <span className="user-name">{user}</span>
-              <span className="item-count">
-                Closed: {userTickets.filter(t => t.status === 'Closed').length} | Open: {userTickets.filter(t => t.status !== 'Closed').length}
-              </span>
-            </div>
-
-            {expandedGroups[user] && (
-              <table className="ticket-table">
-                <thead>
-                  <tr>
-                    <th></th>
-                    <th>ID</th>
-                    <th>Title</th>
-                    {/* <th>Description</th> */}
-                    <th>Type</th>
-                    <th>Priority</th>
-                    <th>Status</th>
-                    <th>Sprint</th>
-                    <th>Start Date</th>
-                    <th>End Date</th>
-                    {/* <th>Comments</th> */}
-                    {/* <th>Attachment</th> */}
-                    <th>Actions</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {ticketsToDisplay.map(ticket => (
-                    <React.Fragment key={ticket.id}>
-                      <tr>
-                        <td>
+      {expandedGroups[user] && (
+        <table className="ticket-table">
+          <thead>
+            <tr>
+              <th></th>
+              <th>ID</th>
+              <th>Title</th>
+              <th>Type</th>
+              <th>Priority</th>
+              <th>Status</th>
+              <th>Sprint</th>
+              <th>Start Date</th>
+              <th>End Date</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {ticketsToDisplay.map(ticket => (
+              <React.Fragment key={ticket.id}>
+                <tr>
+                  <td>
 <button
   className={`btn-icon icon-play ${rotatingTickets[ticket.id!] ? 'rotate' : ''}`}
   onClick={() => {
@@ -487,16 +532,33 @@ const handleupdatechild = async (ticketId: number) => {
 </button>
 
                         </td>
-                        <td>{ticket.id}</td>
-                  {/* <td onClick={() => setSelectedTicket(ticket)}>{ticket.title}</td> */}
-                  <td>{ticket.title}</td>
+     <td
+  style={{ cursor: "pointer", color: "#0361efff" }}
+  onClick={() => {
+    const url = `${window.location.origin}/ticket/${ticket.id}`;
+    navigator.clipboard.writeText(url);
+    alert("Ticket link copied!");
+  }}
+  
+  title="Click to copy ticket link"
+>
+  {ticket.id}
+</td>
+    <td>{ticket.title}</td>
+
                         {/* <td>{editingId === ticket.id
                           ? <input name="description" value={editData.description || ''} onChange={handleEditChange} />
                           : ticket.description}</td> */}
                       <td>{ticket.type}</td>
                       <td>{ticket.priority}</td>
                        <td className={`status ${getStatusColor(ticket.status)}`}>{ticket.status}</td>
-                       <td>{ticket.sprint}</td>
+<td>
+  {sprints.find(s => s.id === Number(ticket.sprint))?.sprintname || ticket.sprint || 'N/A'}
+</td>
+
+
+
+                       {/* <td>{ticket.sprint}</td> */}
                  <td>{new Date(ticket.startdate).toLocaleDateString()}</td>
                       <td>{new Date(ticket.enddate).toLocaleDateString()}</td>
                         {/* <td>{editingId === ticket.id
@@ -551,6 +613,9 @@ const handleupdatechild = async (ticketId: number) => {
                             : 'No file'}
                           </td> */}
                         <td className="action-buttons">
+                             <button className="btn-icon icon-edit" onClick={() => handleChildEditClick(child)}>  <FaEye /></button>
+      <button className="btn-icon icon-delete" onClick={() => handleChildticketDelete(Number(child.id))}
+><FaTrash /></button>
   {editingId === child.id ? (
     <>
       {/* <button className="btn-icon save-btn" onClick={() => handleSave(child.id!)}><FaCheck /></button>
@@ -560,9 +625,9 @@ const handleupdatechild = async (ticketId: number) => {
     <>
 
 
-      <button className="btn-icon icon-edit" onClick={() => handleChildEditClick(child)}>  <FaEye /></button>
+      {/* <button className="btn-icon icon-edit" onClick={() => handleChildEditClick(child)}>  <FaEye /></button>
       <button className="btn-icon icon-delete" onClick={() => handleChildticketDelete(Number(child.id))}
-><FaTrash /></button>
+><FaTrash /></button> */}
     </>
     
   )}
@@ -748,6 +813,7 @@ const handleupdatechild = async (ticketId: number) => {
               <select
               
                 name="sprint"
+                
                 value={editData.sprint || ""}
                 onChange={handleEditChange}
                 onBlur={() => setEditField((prev) => ({ ...prev, sprint: false }))}
@@ -1007,16 +1073,21 @@ const handleupdatechild = async (ticketId: number) => {
             </div>
             <div className="file-actions">
               <a href={fileUrl} target="_blank" rel="noopener noreferrer">⬇</a>
-              <button
-                onClick={() =>
-                  setEditData((prev) => ({
-                    ...prev,
-                    attachments: prev.attachments?.filter((_, i) => i !== idx),
-                  }))
-                }
-              >
-                🗑
-              </button>
+             <button
+  onClick={async () => {
+    try {
+      await ticketService.deleteAttachment(Number(editData.id), fileName); // call backend delete API
+      setEditData((prev) => ({
+        ...prev,
+        attachments: prev.attachments?.filter((_, i) => i !== idx),
+      }));
+    } catch (err) {
+      console.error("Failed to delete attachment", err);
+    }
+  }}
+>
+  🗑
+</button>
             </div>
           </div>
           </div>
@@ -1441,16 +1512,21 @@ const handleupdatechild = async (ticketId: number) => {
             </div>
             <div className="file-actions">
               <a href={fileUrl} target="_blank" rel="noopener noreferrer">⬇</a>
-              <button
-                onClick={() =>
-                  setEditData((prev) => ({
-                    ...prev,
-                    attachments: prev.attachments?.filter((_, i) => i !== idx),
-                  }))
-                }
-              >
-                🗑
-              </button>
+                     <button
+  onClick={async () => {
+    try {
+      await ticketService.deleteAttachmentChilfile(Number(editData.id), fileName); // call backend delete API
+      setEditData((prev) => ({
+        ...prev,
+        attachments: prev.attachments?.filter((_, i) => i !== idx),
+      }));
+    } catch (err) {
+      console.error("Failed to delete attachment", err);
+    }
+  }}
+>
+  🗑
+</button>
             </div>
           </div>
           </div>

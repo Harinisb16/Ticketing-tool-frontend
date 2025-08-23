@@ -1,5 +1,6 @@
 import type { LoginRequest, LoginResponse } from "../../Model/logn.model";
 
+// 🔹 Login API call
 export async function login(credentials: LoginRequest): Promise<LoginResponse> {
   const res = await fetch("http://localhost:5000/api/auth/login", {
     method: "POST",
@@ -14,11 +15,17 @@ export async function login(credentials: LoginRequest): Promise<LoginResponse> {
 
   return res.json();
 }
+export const saveUserInfo = (user: LoginResponse) => {
+  localStorage.setItem("user", JSON.stringify(user));
+};
 
-export function saveUserInfo(user: LoginResponse) {
-  localStorage.setItem("userInfo", JSON.stringify(user));
-}
-export function getUserInfo(): LoginResponse | null {
-  const data = localStorage.getItem("userInfo");
-  return data ? JSON.parse(data) : null;
-}
+// get user info
+export const getUserInfo = (): LoginResponse | null => {
+  const stored = localStorage.getItem("user");
+  return stored ? JSON.parse(stored) : null;
+};
+
+// clear user info
+export const clearUserInfo = () => {
+  localStorage.removeItem("user");
+};

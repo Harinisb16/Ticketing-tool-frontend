@@ -6,6 +6,7 @@ import type { Ticket } from '../../Model/ticket.model';
 import { useNotification } from "../../Context/NotificationContext";
 import type { SprintFormData } from '../../Model/sprint.model';
 import { getAllSprints } from '../SprintManagement/SprintMangement.service';
+import { fetchUsers, type User } from '../UserManagement/UserMangement.service';
 const ticketTypes = ['Bug', 'Task', 'Story', 'Feature', 'Epic'];
 const priorities = ['Low', 'Medium', 'High', 'Critical'];
 const statuses = ['Open', 'In Progress', 'Closed'];
@@ -54,6 +55,22 @@ const [sprints, setSprints] = useState<SprintFormData[]>([]);
 
   fetchSprints();
 }, []);
+
+const[user,setUser]=useState<User[]>([])
+useEffect(()=>{
+const getAlluser =async () => {
+  try{
+    const user =await fetchUsers();
+    setUser(user);
+  }
+  catch (error) {
+      console.error("Failed to load sprints", error);
+    }
+};
+getAlluser();
+
+},[])
+
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files.length > 0) {
@@ -141,22 +158,49 @@ const { addNotification } = useNotification();
 
 
        
-       
+          <label>Assignee</label>
+  
+          <select name="ownedby" value={formData.ownedby} onChange={handleChange} required> 
+            <option>--select Assignee</option>
+            {user.map((user)=>(
+              <option key={user.userId}>{user.username}
+                </option>
+            ))}
+
+          </select>
 
 
 
-        <label>Owned By:
+
+
+        {/* <label>Owned By:
           <input name="ownedby" value={formData.ownedby} onChange={handleChange} required />
-        </label>
+        </label> */}
         <label>Start Date:
           <input type="date" name="startdate" value={formData.startdate} onChange={handleChange} required />
         </label>
         <label>End Date:
           <input type="date" name="enddate" value={formData.enddate} onChange={handleChange} required />
         </label>
-        <label>Reporting Manager:
-          <textarea name="reportingmanager" value={formData.reportingmanager} onChange={handleChange} required />
-        </label>
+        
+<label>Reporting Manager:</label>
+<select
+  name="reportingmanager"
+  value={formData.reportingmanager}
+  onChange={handleChange}
+  required
+>
+  <option value="">-- Select Reporting Manager --</option>
+  {user
+    .filter((u) => typeof u.role !== "string" && u.role?.id === 1) // safe check
+    .map((u) => (
+      <option key={u.userId} value={u.username}>
+        {u.username}
+      </option>
+    ))}
+</select>
+
+
         <label>Comments:
           <textarea name="comments" value={formData.comments} onChange={handleChange} />
         </label>
@@ -164,8 +208,14 @@ const { addNotification } = useNotification();
           <input type="file" name="attachment" ref={fileInputRef} onChange={handleFileChange} />
           {file && <p>Selected file: {file.name}</p>}
         </label>
-        <button type="submit" className="submits">Create Child Ticket</button>
-        <button type="button"  className="cancels" onClick={() => navigate('/ticket/list')}>Cancel</button>
+
+
+         <div className="modal-actions">
+        <button className="confirm-btn" >Create</button>
+        <button className="cancel-btn"  onClick={() => navigate('/ticket/list')}>Cancel</button>
+      </div>
+        {/* <button type="submit" className="submits">Create</button>
+        <button type="button"  className="cancels" onClick={() => navigate('/ticket/list')}>Cancel</button> */}
       </form>
     </div>
   );

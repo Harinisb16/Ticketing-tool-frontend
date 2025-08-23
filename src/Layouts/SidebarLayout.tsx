@@ -213,12 +213,12 @@ const SidebarLayout = () => {
         </ul>
 
         {/* Authentication */}
-        <p>Authentication</p>
+        <p>Apps</p>
         <ul>
           {"login".includes(searchTerm) && (
             <li>
-              <NavLink to="/login" className={({ isActive }) => (isActive ? 'active' : '')}>
-                <BsBoxArrowInRight /> Login
+              <NavLink to="/chat" className={({ isActive }) => (isActive ? 'active' : '')}>
+                <BsBoxArrowInRight /> Chat Application
               </NavLink>
             </li>
           )}

@@ -14,7 +14,7 @@ export interface Ticket {
   attachments?: (File | string)[];
 
    linkAttachmentUrl?: string;
-
+  childTickets?: Ticket[];
 }
 export interface Ticketdrag {
   id: number;
@@ -22,6 +22,9 @@ export interface Ticketdrag {
   description: string;
   status: 'Open' | 'In Progress' | 'Closed';
 }
+
+
+
 
 
 export interface Tickets {

@@ -1,195 +1,114 @@
 .dashboard-container {
   padding: 2rem;
-  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-      margin-top: 1px;
-  color: #333;
-    margin-top: -19px;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  color: #172b4d; // Jira text color
+  background: #f4f5f7; // Jira background gray
+  min-height: 100vh;
+
   h2 {
-    text-align: center;
-    color: #2c3e50;
-    font-size: 20px;
-    margin-bottom: 2rem;
+    text-align: left;
+    color: #172b4d;
+    font-size: 18px;
+    font-weight: 600;
+    margin-bottom: 1.5rem;
+    border-bottom: 1px solid #dfe1e6;
+    padding-bottom: 0.5rem;
   }
 
+  /* ===== Summary Cards ===== */
   .dashboard-cards {
     display: flex;
-    justify-content: space-around;
-    flex-wrap: wrap;
-    gap: 1.5rem;
+    justify-content: flex-start;
+    gap: 1rem;
     margin-bottom: 2rem;
 
     .card {
       flex: 1;
-      min-width: 250px;
-          height: 86px;
-      padding: 1.5rem;
-      border-radius: 12px;
-      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
-      background: linear-gradient(135deg, #f8f9fa, #e9ecef);
-      text-align: center;
+      min-width: 180px;
+      padding: 1rem;
+      border-radius: 8px;
+      background: #fff;
+      box-shadow: 0 1px 3px rgba(9, 30, 66, 0.15);
+      border: 1px solid #dfe1e6;
+      text-align: left;
 
       h3 {
-      
-        margin-bottom: 0.5rem;
-        color: #333;
-          font-size: 14px;
-
-      }
-
-      p {
-         font-size: 22px;
-        font-weight: bold;
-        color: #007bff;
-      }
-
-      canvas {
-        max-width: 100%;
-        margin-top: 1rem;
-      }
-
-      &.user-card {
-        border-left: 5px solid #36a2eb;
-      }
-      &.team-card {
-        border-left: 5px solid #ffce56;
-      }
-      &.project-card {
-        border-left: 5px solid #ff6384;
-      }
-    }
-  }
-
-  .user-detail-cards {
-    h3 {
-      text-align: center;
-      margin-bottom: 1rem;
-      color: #2c3e50;
-          font-size: 15px;
-      
-    }
-
-    .user-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-      gap: 1.5rem;
-    }
-
-    .user-info-card {
-      border-radius: 12px;
-      padding: 1rem;
-      background: #fff;
-      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
-
-      p {
-        margin: 0.5rem 0;
-        font-size: 0.95rem;
-
-        svg {
-          margin-right: 0.5rem;
-          color: #007bff;
-        }
-
-        strong {
-          color: #333;
-        }
-      }
-    }
-  }
-  .chart-grid {
-  display: flex;
-  justify-content: space-around;
-  flex-wrap: wrap;
-  gap: 2rem;
-  margin-top: 2rem;
-
-  .chart-item {
-    flex: 1;
-      min-width: 166px;
-    max-width: 189px;
-
-    background: #f8f9fa;
-    padding: 1rem;
-    border-radius: 12px;
-    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
-    text-align: center;
-
-    h4 {
-      margin-bottom: 1rem;
-      color: #333;
         font-size: 13px;
-    }
-
-    canvas {
-      max-width: 100%;
-    }
-  }
-}
-.chart-card {
-  max-width: 930px;
-  margin: 2rem auto;
-  padding: 1rem;
-  background: #f8f9fa;
-  border-radius: 12px;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
-  text-align: center;
-    width: 357px;
-        margin-top: -247px;
-    margin-left: 593px;
-  h3 {
-    margin-bottom: 1rem;
-    color: #333;
-    font-size: 18px;
-  }
-
-  canvas {
-    max-width: 700px;  // smaller size
-    margin: 0 auto;
-  }
-}
-
-  /* Task Progress Section */
-  .task-progress {
-    background: #fff;
-    border: 1px solid #dfe1e6;
-    border-radius: 10px;
-    padding: 1.5rem;
-    box-shadow: 0 1px 3px rgba(9, 30, 66, 0.2);
-    margin-bottom: 2rem;
-    margin-right: 401px;
-    .progress-item {
-      margin-bottom: 1rem;
-
-      .label {
-        font-size: 13px;
-        font-weight: 500;
+        font-weight: 600;
         margin-bottom: 0.25rem;
         color: #5e6c84;
       }
 
+      p {
+        font-size: 20px;
+        font-weight: 700;
+        color: #0052cc; // Atlassian blue
+      }
+
+      &.user-card { border-left: 4px solid #0052cc; }
+      &.team-card { border-left: 4px solid #ffab00; }
+      &.project-card { border-left: 4px solid #de350b; }
+    }
+  }
+
+  /* ===== Task Progress Bars ===== */
+  .task-progress {
+    background: #fff;
+    border: 1px solid #dfe1e6;
+    border-radius: 8px;
+    padding: 1rem;
+    margin-bottom: 2rem;
+    box-shadow: 0 1px 3px rgba(9, 30, 66, 0.15);
+
+    .progress-item {
+      margin-bottom: 1rem;
+
+      .label {
+        font-size: 12px;
+        font-weight: 600;
+        margin-bottom: 0.25rem;
+        color: #172b4d;
+      }
+
       .bar {
-        height: 20px;
-        border-radius: 20px;
+        height: 10px;
+        border-radius: 4px;
         background: #ebecf0;
         overflow: hidden;
 
         .fill {
           height: 100%;
-          border-radius: 20px;
-          text-align: right;
-          padding-right: 10px;
-          font-size: 12px;
-          font-weight: 600;
-          color: #fff;
+          border-radius: 4px;
+          transition: width 0.3s ease;
         }
 
-        &.blue .fill { background: #36a2eb; }
-        &.purple .fill { background: #7e57c2; }
-        &.pink .fill { background: #f06292; }
-        &.yellow .fill { background: #ffb300; }
+        &.blue .fill { background: #0052cc; }
+        &.purple .fill { background: #6554c0; }
+        &.pink .fill { background: #de350b; }
       }
     }
   }
 
+  /* ===== Overview Chart Card ===== */
+  .chart-card {
+    background: #fff;
+    border-radius: 8px;
+    padding: 1rem;
+    box-shadow: 0 1px 3px rgba(9, 30, 66, 0.15);
+    border: 1px solid #dfe1e6;
+    text-align: center;
+    margin-top: 2rem;
 
+    h3 {
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 1rem;
+      color: #172b4d;
+    }
 
+    canvas {
+      max-width: 600px;
+      margin: 0 auto;
+    }
+  }
 }

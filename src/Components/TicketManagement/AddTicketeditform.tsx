@@ -1,5 +1,5 @@
 import {
-  FaCheckCircle,
+
   FaEllipsisH,
   FaLink,
   FaPaperclip,
@@ -40,11 +40,24 @@ const TicketEditModel = () => {
   // Separate state for Link button image file
   const [linkFile, setLinkFile] = useState<File | null>(null);
   const linkFileInputRef = useRef<HTMLInputElement>(null);
-interface TicketCardProps {
-  ticket: Ticket;
-}
-  const todayDateString = new Date().toISOString().split("T")[0]; // e.g. "2025-08-08"
+// interface TicketCardProps {
+//   ticket: Ticket;
+// }
+//   const todayDateString = new Date().toISOString().split("T")[0]; // e.g. "2025-08-08"
+const[user,setUser]=useState<User[]>([])
+useEffect(()=>{
+const getAlluser =async () => {
+  try{
+    const user =await fetchUsers();
+    setUser(user);
+  }
+  catch (error) {
+      console.error("Failed to load sprints", error);
+    }
+};
+getAlluser();
 
+},[])
   const [formData, setFormData] = useState<Ticket>({
     title: "",
     description: "",
@@ -57,7 +70,7 @@ interface TicketCardProps {
     enddate: "",
     comments: "", // plain text only
     ownedby: "",
-    attachment: "",
+    attachments: [],
   });
 
   // Compute selectedAssignee from formData.ownedby (string)
@@ -178,38 +191,62 @@ interface TicketCardProps {
     setIsDirty(true);
   };
 
-  // Handle submit/save
-  const handleSubmit = async () => {
-          !isDirty 
-    try {
-      const payload = new FormData();
-      Object.entries(formData).forEach(([k, v]) => {
-        if (k === "description" || k === "comments") {
-          payload.append(k, stripHTML(v as string));
-        } else if (k === "ownedby" && v) {
-          payload.append(k, v.toString());
+const handleSubmit = async () => {
+  if (!isDirty) return; // no changes, skip
+
+  try {
+    const payload = new FormData();
+
+    // Always append required fields
+    payload.append("title", formData.title || "");
+    payload.append("description", stripHTML(formData.description || ""));
+    payload.append("type", formData.type || "Task");
+    payload.append("priority", formData.priority || "Medium");
+    payload.append("status", formData.status || "Open");
+    payload.append("sprint", formData.sprint || "");
+    payload.append("startdate", formData.startdate || "");
+    payload.append("enddate", formData.enddate || "");
+    payload.append("comments", stripHTML(formData.comments || ""));
+    payload.append("ownedby", formData.ownedby || "unassigned");
+    payload.append("reportingmanager", formData.reportingmanager || "");
+
+    // Handle attachments (array of files or URLs)
+    if (formData.attachments && formData.attachments.length > 0) {
+      formData.attachments.forEach((att, i) => {
+        if (att instanceof File) {
+          payload.append(`attachments[${i}]`, att);
         } else {
-          payload.append(k, v as string);
+          payload.append(`attachments[${i}]`, att);
         }
       });
-
-      if (file) payload.append("attachment", file);
-
-      // If you want to send linkFile as well, add here:
-      if (linkFile) payload.append("linkAttachment", linkFile);
-
-      await ticketService.createTicket(payload);
-      alert("Ticket saved!");
-      setIsDirty(false);
-    } catch (error) {
-      console.error(error);
-      alert("Failed to save ticket");
     }
-  };
+
+    // If new file uploaded via dropzone
+    if (file) {
+      payload.append("attachments", file);
+    }
+
+    // If new file uploaded via link button
+    if (linkFile) {
+      payload.append("attachments", linkFile);
+    }
+
+    // Send to service
+    await ticketService.createTicket(payload);
+
+    alert("Ticket saved successfully!");
+    setIsDirty(false);
+    setIsEdited(false);
+
+  } catch (error) {
+    console.error("Ticket save failed", error);
+    alert("Failed to save ticket. Please try again.");
+  }
+};
 
   // Handle form input change for text inputs & textareas
   const handleChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
   ) => {
     const { name, value } = e.target;
     if (name in formData) {
@@ -238,43 +275,7 @@ interface TicketCardProps {
       <div className="ticket-modal-header">
         <span className="epic-tag">Epic</span>
 
-        <div className="action-buttons">
-          <button>
-            <FaPaperclip /> Attach
-          </button>
-          <button onClick={() => handleCreateChildClick(Number(formData.id))}>
-            <FaPlus /> Add Child
-          </button>
-
-
-      <button onClick={handleLinkButtonClick}>
-        {linkFile ? (
-          <img
-            src="/assets/green-tick.png"
-            alt="Linked"
-            style={{ width: 20, height: 20 }}
-          />
-        ) : (
-          <FaLink />
-        )}{" "}
-        Link
-      </button>
-       {showTaskBoard && <TaskBoard />}
-
-
-          <button>
-            <FaEllipsisH />
-          </button>
-
-          {/* Hidden file input for Link button */}
-          <input
-            type="file"
-            accept="image/*"
-            ref={linkFileInputRef}
-            style={{ display: "none" }}
-            onChange={handleLinkFileChange}
-          />
-        </div>
+  
       </div>
 
       <div className="ticket-modal-content">
@@ -467,15 +468,26 @@ interface TicketCardProps {
               Reporting Manager
             </label>
             {editField === "reportingmanager" ? (
-              <input
-                type="text"
-                id="reportingmanager"
-                name="reportingmanager"
-                value={formData.reportingmanager}
-                onChange={handleChange}
-                onBlur={() => setEditField(null)}
-                autoFocus
-              />
+       
+
+         
+<select
+  name="reportingmanager"
+  value={formData.reportingmanager}
+  onChange={handleChange}
+   onBlur={() => setEditField(null)}
+  required
+>
+  <option value="">-- Select Reporting Manager --</option>
+  {user
+    .filter((u) => typeof u.role !== "string" && u.role?.id === 1) // safe check
+    .map((u) => (
+      <option key={u.userId} value={u.username}>
+        {u.username}
+      </option>
+    ))}
+</select>
+
             ) : (
               <span className="reportingmanager">
                 {formData.reportingmanager || placeholders.reportingmanager}

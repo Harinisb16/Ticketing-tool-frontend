@@ -162,10 +162,10 @@ const { addNotification } = useNotification();
 
     try {
       const cleanUserIds = formData.userIds.filter((id) => id !== 0);
-      const createdTeam = await teamService.createTeamWithUsers({
-        ...formData,
-        userIds: cleanUserIds,
-      });
+      // const createdTeam = await teamService.createTeamWithUsers({
+      //   ...formData,
+      //   userIds: cleanUserIds,
+      // });
 
       // Optional: immediate feedback via API response
       addNotification({
