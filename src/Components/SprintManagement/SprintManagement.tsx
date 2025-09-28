@@ -51,7 +51,7 @@ const totalPages = Math.ceil(filteredSprints.length / itemPerPage);
   }, []);
 
   const handleEditClick = (sprint: SprintFormData) => {
-    setEditingId(sprint.id!);
+    setEditingId(Number(sprint.id!));
     setEditData({ ...sprint });
   };
 
@@ -284,7 +284,7 @@ useEffect(() => {
                   <>
                     <button
                       className="btn-icon save-btn"
-                      onClick={() => handleSave(sprint.id!)}
+                      onClick={() => handleSave(Number(sprint.id!))}
                     >
                       <FaCheck />
                     </button>
@@ -305,7 +305,7 @@ useEffect(() => {
                     </button>
                     <button
                       className="btn-icon icon-delete"
-                      onClick={() => handleDelete(sprint.id!)}
+                      onClick={() => handleDelete(Number(sprint.id!))}
                     >
                       <FaTrash />
                     </button>

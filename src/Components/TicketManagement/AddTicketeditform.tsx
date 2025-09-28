@@ -17,6 +17,9 @@ import ticketService from "./TicketManagement.service";
 import type { Ticket } from "../../Model/ticket.model";
 import { useNavigate } from "react-router-dom";
 import TaskBoard from "../TicketManagementdashboard.tsx/Ticketdashboard";
+import { teamService } from "../TeamManagement/TeamManagement.service";
+import type { TeamFormInputs } from "../../Model/team.model";
+import type { Key } from "lucide-react";
 
 interface AssigneeOption {
   value: string | number;
@@ -26,7 +29,7 @@ interface AssigneeOption {
 
 const TicketEditModel = () => {
   const navigate = useNavigate();
-
+  const [teams, setTeams] = useState<TeamFormInputs[]>([]);
   // States
   const [sprints, setSprints] = useState<SprintFormData[]>([]);
   const [assignees, setAssignees] = useState<AssigneeOption[]>([]);
@@ -62,6 +65,7 @@ getAlluser();
     title: "",
     description: "",
     type: "Task",
+    teamname:"",
     priority: "Medium",
     status: "Open",
     sprint: "",
@@ -191,26 +195,39 @@ getAlluser();
     setIsDirty(true);
   };
 
+  
+    useEffect(() => {
+      const loadTeams = async () => {
+        try {
+          const data = await teamService.getAllTeams();
+          setTeams(data);
+        } catch (error) {
+          console.error('Failed to load teams:', error);
+        }
+      };
+      loadTeams();
+    }, []);
+
 const handleSubmit = async () => {
   if (!isDirty) return; // no changes, skip
 
   try {
     const payload = new FormData();
 
-    // Always append required fields
     payload.append("title", formData.title || "");
     payload.append("description", stripHTML(formData.description || ""));
     payload.append("type", formData.type || "Task");
     payload.append("priority", formData.priority || "Medium");
     payload.append("status", formData.status || "Open");
     payload.append("sprint", formData.sprint || "");
+    payload.append("teamname", formData.teamname || ""); // ✅ FIX
     payload.append("startdate", formData.startdate || "");
     payload.append("enddate", formData.enddate || "");
     payload.append("comments", stripHTML(formData.comments || ""));
     payload.append("ownedby", formData.ownedby || "unassigned");
     payload.append("reportingmanager", formData.reportingmanager || "");
 
-    // Handle attachments (array of files or URLs)
+    // Handle attachments...
     if (formData.attachments && formData.attachments.length > 0) {
       formData.attachments.forEach((att, i) => {
         if (att instanceof File) {
@@ -221,17 +238,9 @@ const handleSubmit = async () => {
       });
     }
 
-    // If new file uploaded via dropzone
-    if (file) {
-      payload.append("attachments", file);
-    }
+    if (file) payload.append("attachments", file);
+    if (linkFile) payload.append("attachments", linkFile);
 
-    // If new file uploaded via link button
-    if (linkFile) {
-      payload.append("attachments", linkFile);
-    }
-
-    // Send to service
     await ticketService.createTicket(payload);
 
     alert("Ticket saved successfully!");
@@ -243,6 +252,7 @@ const handleSubmit = async () => {
     alert("Failed to save ticket. Please try again.");
   }
 };
+
 
   // Handle form input change for text inputs & textareas
   const handleChange = (
@@ -303,6 +313,26 @@ const handleSubmit = async () => {
               </div>
             )}
           </div>
+<p onClick={() => setEditField("teamname")}>
+  <strong>Team:</strong>{" "}
+  {editField === "teamname" ? (
+    <select
+      value={formData.teamname || ""}
+      onChange={(e) => handleFieldChange("teamname", e.target.value)}
+      onBlur={() => setEditField(null)}
+      autoFocus
+    >
+      <option value="">--select team--</option>
+      {teams.map((team) => (
+        <option key={team.id} value={team.teamName}>
+          {team.teamName}
+        </option>
+      ))}
+    </select>
+  ) : (
+    <span>{formData.teamname || "Not Set"}</span>
+  )}
+</p>
 
           <div onClick={() => setEditField("description")}>
             <label>Description</label>

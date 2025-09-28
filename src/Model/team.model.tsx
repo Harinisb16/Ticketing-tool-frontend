@@ -1,3 +1,4 @@
+import type { User } from "../Components/UserManagement/UserMangement.service";
 import type { Project } from "./project.model";
 
 

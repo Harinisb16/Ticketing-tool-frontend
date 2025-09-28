@@ -20,6 +20,10 @@ export const saveUserInfo = (user: LoginResponse) => {
 };
 
 // get user info
+// export const getUserInfo = (): LoginResponse | null => {
+//   const stored = localStorage.getItem("user");
+//   return stored ? JSON.parse(stored) : null;
+// };
 export const getUserInfo = (): LoginResponse | null => {
   const stored = localStorage.getItem("user");
   return stored ? JSON.parse(stored) : null;

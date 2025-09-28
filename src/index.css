@@ -16,7 +16,50 @@
     flex: 1;
     margin-left: 216px;
     transition: all 0.3s ease;
+    
+
+
+
+
   }
+
+.floating-chat-button {
+         position: fixed;
+        bottom: -424px;
+        position: fixed;
+        left: 90%;
+        top: 67%;
+        right: 20px;
+        z-index: 9999;
+        width: 60px;
+        height: 60px;
+        font-size: 24px;
+        cursor: pointer;
+}
+
+.chat-wrapper {
+  position: fixed;
+  bottom: 0;
+  right: 20px;
+  z-index: 9998;
+  pointer-events: none; /* prevents it from blocking clicks */
+}
+
+.chat-wrapper * {
+  pointer-events: auto;
+}
+
+
+
+
+
+
+/* .chat-wrapper {
+  padding: 10px;
+  background: #fff;
+  border-top: 1px solid #eee;
+}
+  */
 
   &.sidebar-open {
     .main-content {

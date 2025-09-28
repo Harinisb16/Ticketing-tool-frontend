@@ -28,6 +28,7 @@ const [sprints, setSprints] = useState<SprintFormData[]>([]);
     startdate: '',
     enddate: '',
     comments: '',
+    teamname:"",
     ownedby: '',
   });
 

@@ -217,15 +217,15 @@ const SidebarLayout = () => {
         <ul>
           {"login".includes(searchTerm) && (
             <li>
-              <NavLink to="/chat" className={({ isActive }) => (isActive ? 'active' : '')}>
-                <BsBoxArrowInRight /> Chat Application
-              </NavLink>
-            </li>
+            <NavLink to="/chat" className={({ isActive }) => (isActive ? 'active' : '')}>
+              <BsBoxArrowInRight /> Chat Application
+            </NavLink>
+          </li>
           )}
           {"sign up".includes(searchTerm) && (
             <li>
-              <NavLink to="/signup" className={({ isActive }) => (isActive ? 'active' : '')}>
-                <BsPersonPlus /> Sign Up
+              <NavLink to="/chatapp" className={({ isActive }) => (isActive ? 'active' : '')}>
+                <BsPersonPlus /> chat
               </NavLink>
             </li>
           )}

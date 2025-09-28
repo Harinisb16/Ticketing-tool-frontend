@@ -31,6 +31,6 @@ export interface LoginResponse {
   email: string;
   message: string;
   token: string;
-  role: string;
+    role: string | { id: number; name: string };
    photo: string; 
 }

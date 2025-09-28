@@ -6,6 +6,9 @@ import "./TicketDetail.scss";
 import { fetchUsers, type User } from "../../UserManagement/UserMangement.service";
 import { getAllSprints } from "../../SprintManagement/SprintMangement.service";
 import type { SprintFormData } from "../../../Model/sprint.model";
+import { teamService } from "../../TeamManagement/TeamManagement.service";
+import type { TeamFormInputs } from "../../../Model/team.model";
+import { getUserInfo } from "../../../Pages/LoginPage/login.service";
 
 
 const ticketTypes = ["Bug", "Task", "Story", "Feature", "Epic"];
@@ -22,23 +25,26 @@ type EditableTicketField =
   | "startdate"
   | "enddate"
   | "comments"
+  |"teamname"
   | "ownedby"
   | "reportingmanager";
 
 type EditableField =
   | {
-      parent: EditableTicketField;   // editing a parent field
+      parent: EditableTicketField;   
       childId?: undefined;
       childField?: undefined;
     }
   | {
-      childId: number;               // editing a child field
+      childId: number;               
       childField: EditableTicketField;
       parent?: undefined;
     };
 
 
+
 const TicketDetail = () => {
+
   const { id } = useParams();
   const [ticket, setTicket] = useState<Ticket | null>(null);
   const [editing, setEditing] = useState<EditableField | null>(null);
@@ -50,12 +56,64 @@ const TicketDetail = () => {
   // parent file states
   const [newAttachments, setNewAttachments] = useState<File[]>([]);
   const [removedAttachments, setRemovedAttachments] = useState<string[]>([]);
-
+const [teams, setTeams] = useState<TeamFormInputs[]>([]);
 const [childNewFiles, setChildNewFiles] = useState<{ [key: string]: File[] }>({});
 const [childRemovedFiles, setChildRemovedFiles] = useState<{ [key: string]: string[] }>({});
   useEffect(() => {
     fetchUsers().then(setUserList).catch(console.error);
   }, []);
+
+    const user = getUserInfo(); 
+const canEdit = React.useMemo(() => {
+  if (!ticket || !user) return false;
+  if (user.role === "Admin") return true;
+
+  const team = teams.find(
+    t => t.teamName?.trim().toLowerCase() === ticket.teamname?.trim().toLowerCase()
+  );
+
+  if (!team) {
+    console.log("Ticket team not found in teams list:", ticket.teamname);
+    return false;
+  }
+
+  console.log("Team users full objects:", team.users);
+  console.log("Current user:", user);
+
+const isMember = team.users?.some(u => u.userId === user.userId || u.username === user.username);
+
+  console.log("Is member?", isMember);
+
+  return !!isMember;
+}, [ticket, teams, user]);
+
+
+const canEditChild = (child: Ticket) => {
+  if (!child || !user) return false;
+  if (user.role === "Admin") return true;
+
+  const teamNameToCheck = child.teamname || ticket?.teamname;
+  if (!teamNameToCheck) return false;
+
+  const team = teams.find(
+    t => t.teamName?.trim().toLowerCase() === teamNameToCheck?.trim().toLowerCase()
+  );
+
+  if (!team) return false;
+
+  console.log(`Team members for child ticket ${child.id}:`, team.users.map(u => u.username));
+  console.log("Current user:", user.username, user.userId);
+
+  const isMember = team.users?.some(u => Number(u.userId) === Number(user.userId));
+  console.log("Is member?", isMember);
+
+  return !!isMember;
+};
+
+
+
+
+
 
 const [editData, setEditData] = useState<Ticket>({
   id: undefined,
@@ -68,23 +126,38 @@ const [editData, setEditData] = useState<Ticket>({
   startdate: "",
   enddate: "",
   comments: "",
+  teamname:"",
   ownedby: "",
   reportingmanager: "",
-  attachments: [], // ✅ plural
+  attachments: [], 
 });
   // fetch sprints
+
+  useEffect(() => {
+    const loadTeams = async () => {
+      try {
+        const data = await teamService.getAllTeams();
+        setTeams(data);
+      } catch (error) {
+        console.error('Failed to load teams:', error);
+      }
+    };
+    loadTeams();
+  }, []);
+
+
+
+
+
+
 
   useEffect(() => {
     getAllSprints().then(setSprints).catch(console.error);
   }, []);
 
-  // fetch ticket details
-  // useEffect(() => {
-  //   if (!id) return;
-  //   ticketService.getParentwithchildTicket(Number(id)).then(setTicket).catch(console.error);
-  // }, [id]);
+
 useEffect(() => {
-  if (!id) return; // early exit if id missing
+  if (!id) return; 
   const ticketId = Number(id);
   if (isNaN(ticketId)) {
     console.error("Invalid ticket id:", id);
@@ -140,7 +213,7 @@ const formatDate = (dateStr: string | Date) => {
 const handleChildAttachmentChange = (childId: number, files: FileList | null) => {
   if (!files) return;
 
-  const newFilesArray = Array.from(files); // convert FileList → array
+  const newFilesArray = Array.from(files); 
 
   setChildNewFiles((prev) => ({
     ...prev,
@@ -286,68 +359,89 @@ const saveChildUpdate = async () => {
   };
 
   /** ------------ Render Helpers ------------ **/
-  const renderEditableField = (
-    label: string,
-    value: string | null | undefined,
-    fieldKey: EditableTicketField,
-    isSelect = false,
-    options?: string[],
-    isDate = false
-  ) => {
-    const isEditing = editing?.parent === fieldKey;
+const renderEditableField = (
+  label: string,
+  value: string | null | undefined,
+  fieldKey: EditableTicketField,
+  isSelect = false,
+  options?: string[],
+  isDate = false
+) => {
 
-    if (isEditing) {
-      if (isSelect && options) {
-        return (
-          <select value={editValue} onChange={handleInputChange} autoFocus>
-            {options.map((opt) => (
-              <option key={opt}>{opt}</option>
-            ))}
-          </select>
-        );
-      }
-      if (isDate) return <input type="date" value={editValue} onChange={handleInputChange} autoFocus />;
-      if (fieldKey === "description" || fieldKey === "comments")
-        return <textarea value={editValue} onChange={handleInputChange} autoFocus rows={4} />;
-      return <input type="text" value={editValue} onChange={handleInputChange} autoFocus />;
+  if (!canEdit) {
+    return <span>{value || "N/A"}</span>;
+  }
+
+  const isEditing = editing?.parent === fieldKey;
+
+  if (isEditing) {
+    if (isSelect && options) {
+      return (
+        <select value={editValue} onChange={handleInputChange} autoFocus>
+          {options.map((opt) => (
+            <option key={opt}>{opt}</option>
+          ))}
+        </select>
+      );
     }
-    return (
-      <span className="editable-field" onClick={() => startEditingParent(fieldKey)}>
-        {value || "N/A"}
-      </span>
-    );
-  };
+    if (isDate) return <input type="date" value={editValue} onChange={handleInputChange} autoFocus />;
+    if (fieldKey === "description" || fieldKey === "comments")
+      return <textarea value={editValue} onChange={handleInputChange} autoFocus rows={4} />;
+    return <input type="text" value={editValue} onChange={handleInputChange} autoFocus />;
+  }
 
-  const renderChildField = (child: Ticket, fieldKey: EditableTicketField, isSelect = false, options?: string[], isDate = false) => {
-    const isEditing = editing?.childId === child.id && editing?.childField === fieldKey;
-    const value = child[fieldKey] ?? "";
+  return (
+    <span className="editable-field" onClick={() => canEdit && startEditingParent(fieldKey)}>
+      {value || "N/A"}
+    </span>
+  );
+};
 
-    if (isEditing) {
-      if (isSelect && options) {
-        return (
-          <select value={editValue} onChange={handleInputChange} autoFocus>
-            {options.map((opt) => (
-              <option key={opt}>{opt}
-              </option>
-            ))}
-          </select>
-        );
-      }
-      if (isDate) return <input type="date" value={editValue} onChange={handleInputChange} autoFocus />;
-      if (fieldKey === "description" || fieldKey === "comments")
-        return <textarea value={editValue} onChange={handleInputChange} autoFocus rows={4} />;
-      return <input type="text" value={editValue} onChange={handleInputChange} autoFocus />;
+
+const renderChildField = (
+  child: Ticket,
+  fieldKey: EditableTicketField,
+  isSelect = false,
+  options?: string[],
+  isDate = false
+) => {
+
+  if (!canEditChild(child)) {
+    return <span>{child[fieldKey] ?? "N/A"}</span>;
+  }
+
+  const isEditing = editing?.childId === child.id && editing?.childField === fieldKey;
+  const value = child[fieldKey] ?? "";
+
+  if (isEditing) {
+    if (isSelect && options) {
+      return (
+        <select value={editValue} onChange={handleInputChange} autoFocus>
+          {options.map((opt) => (
+            <option key={opt}>{opt}</option>
+          ))}
+        </select>
+      );
     }
-    return (
-      <span className="editable-field" onClick={() => startEditingChild(child.id as number, fieldKey)}>
-        {value || "N/A"}
-      </span>
-    );
-  };
+    if (isDate) return <input type="date" value={editValue} onChange={handleInputChange} autoFocus />;
+    if (fieldKey === "description" || fieldKey === "comments")
+      return <textarea value={editValue} onChange={handleInputChange} autoFocus rows={4} />;
+    return <input type="text" value={editValue} onChange={handleInputChange} autoFocus />;
+  }
+
+  return (
+    <span className="editable-field" onClick={() => canEditChild(child) && startEditingChild(child.id as number, fieldKey)}>
+      {value || "N/A"}
+    </span>
+  );
+};
+
 
   if (!ticket) return <p>Loading ticket details...</p>;
 
   return (
+
+    
     <div className="ticket-detail">
 
       <h2>Ticket Information #{ticket.id}</h2>
@@ -398,9 +492,50 @@ const saveChildUpdate = async () => {
       <p>
   <strong>Start Date:</strong> {renderEditableField("Start Date", formatDate(ticket.startdate), "startdate", false, [], true)}
 </p>
+
+
 <p>
   <strong>End Date:</strong> {renderEditableField("End Date", formatDate(ticket.enddate), "enddate", false, [], true)}
 </p>
+
+
+<p>
+  <strong>Team:</strong>{" "}
+  {(() => {
+    if (!canEdit) {
+      return <span>{ticket.teamname || "N/A"}</span>;
+    }
+
+    const isEditing = editing?.parent === "teamname";
+    if (isEditing) {
+      return (
+        <select value={editValue || ""} onChange={handleInputChange} autoFocus>
+          <option value="">--select team--</option>
+          {teams.map((team) => (
+            <option key={team.id} value={team.teamName}>
+              {team.teamName}
+            </option>
+          ))}
+        </select>
+      );
+    }
+
+    return (
+      <span
+        className={`editable-field ${ticket.teamname ? "" : "disabled"}`}
+        onClick={() => startEditingParent("teamname")}
+      >
+        {ticket.teamname || "N/A"}
+      </span>
+    );
+  })()}
+</p>
+
+
+
+
+
+
         <p><strong>Reporting Manager:</strong>{" "}
           {renderEditableField("Reporting Manager", ticket.reportingmanager, "reportingmanager", true, userList.filter((u) => typeof u.role !== "string" && u.role?.id === 1).map((u) => u.username))}
         </p>
@@ -410,28 +545,26 @@ const saveChildUpdate = async () => {
         <p><strong>Comments:</strong> {renderEditableField("Comments", ticket.comments, "comments")}</p>
 
      <div className="attachments-container">
-      <input className="attch-input"
-  type="file"
-  multiple
-  onChange={(e) => {
-    const files = e.target.files;
-    if (!files) return;
+  {canEdit && (
+  <input
+    className="attch-input"
+    type="file"
+    multiple
+    onChange={(e) => {
+      const files = e.target.files;
+      if (!files) return;
 
-    // Add new files to state
-    setNewAttachments((prev) => [...prev, ...Array.from(files)]);
+      setNewAttachments((prev) => [...prev, ...Array.from(files)]);
+      setEditing({ parent: "attachments" as EditableTicketField });
 
-    // Set editing to trigger save
-    setEditing({
-      parent: "attachments" as EditableTicketField,
-    });
+      setTimeout(() => saveParentUpdate(), 100);
+    }}
+  />
+)}
 
-    // Optional: auto-save after adding files
-    setTimeout(() => saveParentUpdate(), 100);
-  }}
-/>
 
   {((ticket.attachments || [])?.filter(att => typeof att === "string" && !removedAttachments.includes(att)) || [])
-    .concat(newAttachments) // append new files
+    .concat(newAttachments) 
     .map((fileOrName, idx) => {
       const fileName = typeof fileOrName === "string" ? fileOrName.split("/").pop() : fileOrName.name;
       const fileUrl = typeof fileOrName === "string" ? `http://localhost:5000/uploads/${fileOrName}` : "#";
@@ -484,12 +617,14 @@ const saveChildUpdate = async () => {
 
 
 
-      {(editing?.parent || newAttachments.length > 0 || removedAttachments.length > 0) && (
+{canEdit && (editing?.parent || newAttachments.length > 0 || removedAttachments.length > 0) && (
   <div className="edit-actions">
     <button onClick={saveParentUpdate}>Save</button>
     <button onClick={cancelEdit}>Cancel</button>
   </div>
 )}
+
+
 
       </div>
 
@@ -497,7 +632,7 @@ const saveChildUpdate = async () => {
       <table className="child-ticket-table">
         <thead>
           <tr>
-            <th>Title</th><th>Type</th><th>Status</th><th>Priority</th><th>Sprint</th><th>Start</th><th>End</th><th>Description</th><th>Reporting Manager</th><th>Owned By</th><th>Comments</th><th>Attachments</th>
+            <th>Title</th><th>Type</th><th>Status</th><th>Priority</th><th>Sprint</th><th>Start</th><th>End</th><th>Team</th><th>Description</th><th>Reporting Manager</th><th>Owned By</th><th>Comments</th><th>Attachments</th>
           </tr>
         </thead>
         <tbody>
@@ -533,7 +668,7 @@ const saveChildUpdate = async () => {
   )}
 </td>
               <td>{renderChildField(child, "description")}</td>
-                   <td>{renderChildField(child, "reportingmanager", true,  userList.filter((u) => typeof u.role !== "string" && u.role?.id === 1).map((u) => u.username))}</td>
+              <td>{renderChildField(child, "reportingmanager", true,  userList.filter((u) => typeof u.role !== "string" && u.role?.id === 1).map((u) => u.username))}</td>
               <td>{renderChildField(child, "ownedby", true, userList.map((u) => u.username))}</td>
               <td>{renderChildField(child, "comments")}</td>
 <td>
@@ -608,26 +743,21 @@ const saveChildUpdate = async () => {
           <div className="no-attachments">No attachments</div>
         )}
       </div>
+{canEditChild(child) && (
+  <input
+    key={`file-input-${child.id}`}
+    type="file"
+    multiple
+    onChange={(e) => {
+      if (child.id !== undefined && e.target.files) {
+        handleChildAttachmentChange(Number(child.id), e.target.files);
+        setEditing({ childId: Number(child.id), childField: "attachments" as EditableTicketField });
+        setTimeout(() => saveChildUpdate(), 100);
+      }
+    }}
+  />
+)}
 
-      <input
-        key={`file-input-${child.id}`}
-        type="file"
-        multiple
-        onChange={(e) => {
-          if (child.id !== undefined && e.target.files) {
-            handleChildAttachmentChange(Number(child.id), e.target.files);
-
-            // Set editing state for attachments
-            setEditing({
-              childId: Number(child.id),
-              childField: "attachments" as EditableTicketField,
-            });
-
-            // Optional: auto-save after adding files
-            setTimeout(() => saveChildUpdate(), 100);
-          }
-        }}
-      />
     </>
   )}
 </td>
@@ -643,12 +773,25 @@ const saveChildUpdate = async () => {
         </tbody>
       </table>
 
-   {editing?.childId || Object.keys(childNewFiles).some(id => (childNewFiles[Number(id)] || []).length > 0) || Object.keys(childRemovedFiles).some(id => (childRemovedFiles[Number(id)] || []).length > 0) ? (
+{canEdit && (
+  editing?.childId ||
+  Object.keys(childNewFiles).some(id => (childNewFiles[Number(id)] || []).length > 0) ||
+  Object.keys(childRemovedFiles).some(id => (childRemovedFiles[Number(id)] || []).length > 0)
+) ? (
   <div className="edit-actions">
     <button onClick={saveChildUpdate}>Save</button>
     <button onClick={cancelEdit}>Cancel</button>
   </div>
 ) : null}
+
+{!canEdit && (
+  <div className="full-screen-popup">
+    <div className="popup-content">
+      ⚠️ You are not allowed to edit this ticket. Only team members of <b>{ticket.teamname}</b> can edit.
+    </div>
+  </div>
+)}
+
 
     </div>
   );

@@ -137,9 +137,9 @@ const HeaderLayout = ({ toggleSidebar }: { toggleSidebar: () => void }) => {
                 <p>
                   <strong>Email:</strong> {currentUser.email}
                 </p>
-                <p>
+                {/* <p>
                   <strong>Role:</strong> {currentUser.role}
-                </p>
+                </p> */}
               </div>
             </div>
             <hr />
@@ -150,7 +150,7 @@ const HeaderLayout = ({ toggleSidebar }: { toggleSidebar: () => void }) => {
                 onClick={() => {
                   clearUserInfo();
                   setCurrentUser(null);
-                  navigate("/login");
+                  navigate("/");
                 }}
               >
                 Log Out

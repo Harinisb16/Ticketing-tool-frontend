@@ -35,8 +35,9 @@ const AddTicketForm = () => {
     reportingmanager:"",
     startdate: "",
     enddate: "",
-    comments: "", // plain text only
+    comments: "", 
     ownedby: "",
+    teamname:"",
     attachments: [],
   });
   const [files, setFiles] = useState<File[]>([]);

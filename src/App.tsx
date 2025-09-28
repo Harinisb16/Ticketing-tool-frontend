@@ -26,14 +26,17 @@ import './index.css';
 import TeamDashboard from './Components/TeamManagement/TeamDashboard/Teamdashboard';
 import { ProjectManagement } from './Components/ProjectManagement/ProjectManagement';
 import ProjectDetail from './Components/ProjectManagement/Projectdetails';
-import Demo from './Layouts/ChatApplication';
+
 import { useState } from 'react';
 
 
 import AuthPage from './Pages/AuthPage/AuthPage';
 import UserDetail from './Components/UserManagement/UserDataManagement/Userdata';
 import TicketDetail from './Components/TicketManagement/TicketDetail/Ticketdetail';
+import ChatLauncher from './Components/Chat/Chatapplication';
+import ChatApplication from './Layouts/ChatApplication';
 
+import {  FloatingChat, GuestChat } from "my-chat-app"; 
 
 
 function App() {
@@ -56,32 +59,39 @@ function App() {
                 <div className={`app-container ${isSidebarOpen ? 'sidebar-open' : ''}`}>
                   {isSidebarOpen && <SidebarLayout />}
                   <div className="main-content">
-                    <HeaderLayout toggleSidebar={() => setIsSidebarOpen(!isSidebarOpen)} />
-                    <div className="p-4">
-                      <Routes>
-                        <Route path="/dashboard" element={<UserDashboard />} />
-                        <Route path="/" element={<AuthPage />} />
+  <HeaderLayout toggleSidebar={() => setIsSidebarOpen(!isSidebarOpen)} />
 
-                        <Route path="/profile" element={<UserDetail />} />
-                        <Route path="/user/list" element={<UserManagement />} />
-                        <Route path="/users/add" element={<AddUserForm />} />
-                        <Route path="/chat" element={<Demo />} />
-                        <Route path="/team/list" element={<TeamManagement />} />
-                        <Route path="/teamdashboard" element={<TeamDashboard />} />
-                        <Route path="/projectdetail/:id" element={<ProjectDetail />} />
-                        <Route path="/project" element={<ProjectManagement />} />
-                        <Route path="/teams/add" element={<TeamCreationForm />} />
-                        <Route path="/sprint/details" element={<SprintManagement />} />
-                        <Route path="/sprint/add" element={<AddSprintForm />} />
-                        <Route path="/ticket/list" element={<TicketDashboard />} />
-                        <Route path="/ticket/:id" element={<TicketDetail />} />
-                        <Route path="/ticket/add" element={<AddTicketForm />} />
-                        <Route path="/childticket/add/:parentId" element={<AddChildTicketForm />} />
-                        <Route path="/ticket" element={<TaskBoard />} />
-                        <Route path="/sprint-page" element={<TicketEditModel />} />
-                      </Routes>
-                    </div>
-                  </div>
+  <div className="p-4 content-area">
+    <Routes>
+      <Route path="/dashboard" element={<UserDashboard />} />
+      <Route path="/" element={<AuthPage />} />
+      <Route path="/chatapp" element={<ChatLauncher />} />
+      <Route path="/chat" element={<ChatApplication />} />
+      <Route path="/profile" element={<UserDetail />} />
+      <Route path="/user/list" element={<UserManagement />} />
+      <Route path="/users/add" element={<AddUserForm />} />
+      <Route path="/team/list" element={<TeamManagement />} />
+      <Route path="/teamdashboard" element={<TeamDashboard />} />
+      <Route path="/projectdetail/:id" element={<ProjectDetail />} />
+      <Route path="/project" element={<ProjectManagement />} />
+      <Route path="/teams/add" element={<TeamCreationForm />} />
+      <Route path="/sprint/details" element={<SprintManagement />} />
+      <Route path="/sprint/add" element={<AddSprintForm />} />
+      <Route path="/ticket/list" element={<TicketDashboard />} />
+      <Route path="/ticket/:id" element={<TicketDetail />} />
+      <Route path="/ticket/add" element={<AddTicketForm />} />
+      <Route path="/childticket/add/:parentId" element={<AddChildTicketForm />} />
+      <Route path="/ticket" element={<TaskBoard />} />
+      <Route path="/sprint-page" element={<TicketEditModel />} />
+    </Routes>
+  </div>
+
+  {/* 🟩 Move GuestChat here */}
+  <div className="chat-wrapper">
+    <GuestChat />
+  </div>
+</div>
+
                 </div>
               }
             />

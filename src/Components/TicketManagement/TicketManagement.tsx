@@ -76,6 +76,7 @@ const [editData, setEditData] = useState<Ticket>({
   enddate: "",
   comments: "",
   ownedby: "",
+  teamname:"",
   reportingmanager: "",
   attachments: [], // ✅ plural
 });
@@ -324,6 +325,7 @@ const handleupdatechild = async (ticketId: number) => {
     formData.append("startdate", editData.startdate);
     formData.append("enddate", editData.enddate);
     formData.append("comments", editData.comments);
+        formData.append("comments", editData.teamname);
     formData.append("ownedby", editData.ownedby);
 
     if (editData.attachments) {
