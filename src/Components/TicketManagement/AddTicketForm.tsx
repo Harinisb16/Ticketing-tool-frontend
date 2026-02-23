@@ -15,12 +15,13 @@ import type { SprintFormData } from "../../Model/sprint.model";
 import { useNotification } from "../../Context/NotificationContext";
 import { socket } from "../../socket";
 
-
-import { fetchUsers, type User } from "../UserManagement/UserMangement.service";
+import { fetchUsers } from "../UserManagement/UserMangement.service";
+import type { User } from "../../Model/user.model";
 
 const ticketTypes = ["Bug", "Task", "Story", "Feature", "Epic"];
 const priorities = ["Low", "Medium", "High", "Critical"];
 const statuses = ["Open", "In Progress", "Closed"];
+
 
 const AddTicketForm = () => {
   const navigate = useNavigate();
@@ -41,7 +42,7 @@ const AddTicketForm = () => {
     attachments: [],
   });
   const [files, setFiles] = useState<File[]>([]);
-  const [file, setFile] = useState<File | null>(null);
+  const [, setFile] = useState<File | null>(null);
   const [dragActive, setDragActive] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 const [sprints, setSprints] = useState<SprintFormData[]>([]);
@@ -115,22 +116,24 @@ getAlluser();
 
 const { addNotification } = useNotification();
  useEffect(() => {
-    socket.on("ticket:created", (ticket) => {
-      console.log("WebSocket received:", ticket);
+  if (!socket.connected) {
+    socket.connect();
+  }
 
-      addNotification({
-        id: Date.now(),
-        name: "ticket",
-        message: `New ticket "${ticket.title}" assigned to ${ticket.ownedby}`,
-        time: new Date().toLocaleTimeString(),
-        avatar: "https://cdn-icons-png.flaticon.com/512/1053/1053244.png",
-      });
+  socket.on("ticket:created", (ticket: any) => {
+    addNotification({
+      id: Date.now(),
+      name: "ticket",
+      message: `New ticket "${ticket.title}" assigned to ${ticket.ownedby}`,
+      time: new Date().toLocaleTimeString(),
+      avatar: "https://cdn-icons-png.flaticon.com/512/1053/1053244.png",
     });
+  });
 
-    return () => {
-      socket.off("ticket:created"); // cleanup listener
-    };
-  }, [addNotification]);
+  return () => {
+    socket.off("ticket:created");
+  };
+}, [addNotification]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -262,12 +265,13 @@ const { addNotification } = useNotification();
 >
   <option value="">-- Select Reporting Manager --</option>
   {user
-    .filter((u) => typeof u.role !== "string" && u.role?.id === 1) // safe check
-    .map((u) => (
-      <option key={u.userId} value={u.username}>
-        {u.username}
-      </option>
-    ))}
+  .filter((u) => typeof u.role !== "string" && u.role?.id === 1)
+  .map((u) => (
+    <option key={u.userId} value={u.username}>
+      {u.username}
+    </option>
+))}
+
 </select>
 
         </div>

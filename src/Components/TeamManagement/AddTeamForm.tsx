@@ -3,13 +3,13 @@ import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 import "./AddTeamForm.scss";
-import { teamService } from "./TeamManagement.service";
+
 // import { userService } from "../UserManagement/UserMangement.service";
 
 import { projectService } from "../ProjectManagement/ProjectMangement.service";
 import { fetchUsers } from "../UserManagement/UserMangement.service";
 import { useNotification } from "../../Context/NotificationContext";
-import { socket } from "../../socket";
+// import { socket } from "../../socket";
 
 
 
@@ -139,23 +139,23 @@ const TeamCreationForm: React.FC = () => {
 //   }
 // };
 const { addNotification } = useNotification();
- useEffect(() => {
-    socket.on("team:created", (team) => {
-      console.log("WebSocket received:", team);
+//  useEffect(() => {
+//     socket.on("team:created", (team) => {
+//       console.log("WebSocket received:", team);
 
-      addNotification({
-        id: Date.now(),
-        name: "team",
-        message: `Team "${team.teamName}" created and ${team.Users.length} user(s) assigned.`,
-        time: new Date().toLocaleTimeString(),
-        avatar: "https://cdn-icons-png.flaticon.com/512/1053/1053244.png",
-      });
-    });
+//       addNotification({
+//         id: Date.now(),
+//         name: "team",
+//         message: `Team "${team.teamName}" created and ${team.Users.length} user(s) assigned.`,
+//         time: new Date().toLocaleTimeString(),
+//         avatar: "https://cdn-icons-png.flaticon.com/512/1053/1053244.png",
+//       });
+//     });
 
-    return () => {
-      socket.off("team:created"); // cleanup listener
-    };
-  }, [addNotification]);
+//     return () => {
+//       socket.off("team:created"); // cleanup listener
+//     };
+//   }, [addNotification]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

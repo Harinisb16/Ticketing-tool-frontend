@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { Mail, Users } from "lucide-react";
-import "./ProjectDetail.scss";
+import "./Projectdetail.scss";
 
 type User = {
   userId: number;

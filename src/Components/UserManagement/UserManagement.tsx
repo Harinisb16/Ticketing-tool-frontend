@@ -1,125 +1,335 @@
-import React, { useEffect, useState } from 'react';
-import './UserManagement.scss';
+// // src/Components/UserManagement/UserManagement.tsx
+// import React, { useEffect, useState } from "react";
+// import "./UserManagement.scss";
+// import {
+//   FaSearch,
+//   FaPlus,
+//   FaTrash,
+//   FaPen,
+// } from "react-icons/fa";
+// import {
+//   deleteUser,
+//   fetchUsers,
+//   updateUser,
+//   sendOfflineEmail,
+// } from "./UserMangement.service";
+// import type { NotifyOfflineResponse } from "./UserMangement.service";
+// import type { User } from "../../Model/user.model";
+// import { useNavigate } from "react-router-dom";
+// import { teamService } from "../TeamManagement/TeamManagement.service";
+// import type { TeamFormInputs } from "../../Model/team.model";
+// import { useChat } from "../Chat/ChatContext";
 
-import { FaSearch, FaPlus, FaTrash, FaPen, FaCheck, FaTimes } from 'react-icons/fa';
-import { deleteUser, fetchUsers, updateUser } from './UserMangement.service';
-import type { User } from '../../Model/user.model';
-import { useNavigate } from 'react-router-dom';
+// const ROWS_PER_PAGE = 5;
+
+// const UserManagement = () => {
+//   const navigate = useNavigate();
+//   const { onlineUsers } = useChat(); // number[]
+
+//   const [users, setUsers] = useState<User[]>([]);
+//   const [searchTerm, setSearchTerm] = useState("");
+//   const [currentPage, setCurrentPage] = useState(1);
+//   const [editingId, setEditingId] = useState<number | null>(null);
+//   const [editData, setEditData] = useState<Partial<User>>({});
+//   const [selectedUserIds, setSelectedUserIds] = useState<number[]>([]);
+//   const [teams, setTeams] = useState<TeamFormInputs[]>([]);
+
+//   // Load Teams
+//   useEffect(() => {
+//     teamService
+//       .getAllTeams()
+//       .then(setTeams)
+//       .catch((err) => console.error("Failed to load teams", err));
+//   }, []);
+
+//   // Load Users
+//   useEffect(() => {
+//     fetchUsers()
+//       .then(setUsers)
+//       .catch((err) => console.error("Failed to load users", err));
+//   }, []);
+
+//   const handleEditClick = (user: User) => {
+//     setEditingId(user.userId);
+//     setEditData({
+//       username: user.username,
+//       role: typeof user.role === "string" ? user.role : user.role?.role,
+//       reportingManager: user.reportingManager,
+//       project: user.project,
+//     });
+//   };
+
+//   const handleEditChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+//     const { name, value } = e.target;
+//     setEditData((prev) => ({ ...prev, [name]: value }));
+//   };
+
+//   const handleSave = async (userId: number) => {
+//     try {
+//       const updated = await updateUser(userId, editData);
+//       setUsers((prev) =>
+//         prev.map((u) => (u.userId === userId ? { ...u, ...updated } : u))
+//       );
+//       setEditingId(null);
+//     } catch {
+//       alert("Update failed");
+//     }
+//   };
+
+//   const handleDelete = async (id: number) => {
+//     if (!window.confirm("Delete this user?")) return;
+//     await deleteUser(id);
+//     setUsers((prev) => prev.filter((u) => u.userId !== id));
+//     setSelectedUserIds((prev) => prev.filter((uid) => uid !== id));
+//   };
+
+//   const handleSelectAll = (e: React.ChangeEvent<HTMLInputElement>) => {
+//     if (e.target.checked) {
+//       setSelectedUserIds(paginatedUsers.map((u) => u.userId));
+//     } else {
+//       setSelectedUserIds([]);
+//     }
+//   };
+
+//   const handleNotifyOffline = async () => {
+//     if (!window.confirm("Send email to all offline users?")) return;
+//     const res: NotifyOfflineResponse = await sendOfflineEmail();
+//     alert(res.message);
+//   };
+
+//   const sortedUsers = [...users].sort((a, b) => a.userId - b.userId);
+//   const filteredUsers = sortedUsers.filter((u) =>
+//     u.username?.toLowerCase().includes(searchTerm.toLowerCase())
+//   );
+//   const paginatedUsers = filteredUsers.slice(
+//     (currentPage - 1) * ROWS_PER_PAGE,
+//     currentPage * ROWS_PER_PAGE
+//   );
+
+//   const allChecked =
+//     paginatedUsers.length > 0 &&
+//     paginatedUsers.every((u) => selectedUserIds.includes(u.userId));
+
+//   return (
+//     <div className="user-management">
+//       <div className="topbar">
+//         <h2>User Management</h2>
+
+//         <div className="topbar-right">
+//           <div className="search-box">
+//             <FaSearch />
+//             <input
+//               placeholder="Search here..."
+//               value={searchTerm}
+//               onChange={(e) => setSearchTerm(e.target.value)}
+//             />
+//           </div>
+
+//           <button onClick={() => navigate("/users/add")}>
+//             <FaPlus /> Add User
+//           </button>
+
+//           <button onClick={handleNotifyOffline}>Notify Offline</button>
+//         </div>
+//       </div>
+
+//       <table className="user-table">
+//         <thead>
+//           <tr>
+//             <th>
+//               <input type="checkbox" checked={allChecked} onChange={handleSelectAll} />
+//             </th>
+//             <th>User ID</th>
+//             <th>Username</th>
+//             <th>Role</th>
+//             <th>Project</th>
+//             <th>Actions</th>
+//           </tr>
+//         </thead>
+
+//         <tbody>
+//           {paginatedUsers.map((user) => (
+//             <tr key={user.userId}>
+//               <td>
+//                 <input
+//                   type="checkbox"
+//                   checked={selectedUserIds.includes(user.userId)}
+//                   onChange={() =>
+//                     setSelectedUserIds((prev) =>
+//                       prev.includes(user.userId)
+//                         ? prev.filter((id) => id !== user.userId)
+//                         : [...prev, user.userId]
+//                     )
+//                   }
+//                 />
+//               </td>
+
+//               <td>{user.userId}</td>
+
+//               <td>
+//                 <span
+//                   style={{
+//                     color: onlineUsers.includes(user.userId)
+//   ? "green"
+//   : "gray",
+
+//                     marginRight: 8,
+//                   }}
+//                 >
+//                   ●
+//                 </span>
+//                 {user.username}
+//               </td>
+
+//               <td>{typeof user.role === "string" ? user.role : user.role?.role}</td>
+
+//               <td>
+//                 {teams.find((t) => t.id === Number(user.project))?.teamName ||
+//                   user.project}
+//               </td>
+
+//               <td>
+//                 <button onClick={() => handleEditClick(user)}>
+//                   <FaPen />
+//                 </button>
+//                 <button onClick={() => handleDelete(user.userId)}>
+//                   <FaTrash />
+//                 </button>
+//               </td>
+//             </tr>
+//           ))}
+//         </tbody>
+//       </table>
+//     </div>
+//   );
+// };
+
+// export default UserManagement;
+
+
+// src/Components/UserManagement/UserManagement.tsx
+import React, { useEffect, useState } from "react";
+import "./UserManagement.scss";
+import { FaSearch, FaPlus, FaTrash, FaPen } from "react-icons/fa";
+import {
+  deleteUser,
+  fetchUsers,
+  updateUser,
+  sendOfflineEmail,
+} from "./UserMangement.service";
+import type { NotifyOfflineResponse } from "./UserMangement.service";
+import type { User } from "../../Model/user.model";
+import { useNavigate } from "react-router-dom";
+import { teamService } from "../TeamManagement/TeamManagement.service";
+import type { TeamFormInputs } from "../../Model/team.model";
+import { useChat } from "../Chat/ChatContext";
 
 const ROWS_PER_PAGE = 5;
 
-const UserManagement = () => {
+const UserManagement: React.FC = () => {
   const navigate = useNavigate();
+  const { onlineUsers } = useChat();
+
   const [users, setUsers] = useState<User[]>([]);
-  const [searchTerm, setSearchTerm] = useState('');
+  const [searchTerm, setSearchTerm] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [editData, setEditData] = useState<Partial<User>>({});
-  const [selectedUserIds, setSelectedUserIds] = useState<number[]>([]);
+  // const [selectedUserIds, setSelectedUserIds] = useState<number[]>([]);
+  const [teams, setTeams] = useState<TeamFormInputs[]>([]);
 
+  // Load Teams
   useEffect(() => {
-    const loadUsers = async () => {
-      try {
-        const data = await fetchUsers();
-        setUsers(data);
-      } catch (error) {
-        console.error("Failed to load users", error);
-      }
-    };
+    teamService.getAllTeams().then(setTeams).catch(console.error);
+  }, []);
 
-    loadUsers();
+  // Load Users
+  useEffect(() => {
+    fetchUsers().then(setUsers).catch(console.error);
   }, []);
 
   const handleEditClick = (user: User) => {
     setEditingId(user.userId);
     setEditData({
       username: user.username,
-      role: typeof user.role === 'string' ? user.role : user.role?.role,
-      reportingManager: user.reportingManager,
-      project: user.project
+      role: typeof user.role === "string" ? user.role : user.role?.role,
+      project: user.project,
     });
   };
 
-  const handleEditChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleEditChange = (
+    e: React.ChangeEvent<HTMLInputElement>
+  ) => {
     const { name, value } = e.target;
-    setEditData(prev => ({ ...prev, [name]: value }));
+    setEditData((prev) => ({ ...prev, [name]: value }));
   };
 
   const handleSave = async (userId: number) => {
     try {
       const updated = await updateUser(userId, editData);
-      setUsers(prev =>
-        prev.map(user => (user.userId === userId ? { ...user, ...updated } : user))
+
+      setUsers((prev) =>
+        prev.map((u) =>
+          u.userId === userId ? { ...u, ...updated } : u
+        )
       );
+
       setEditingId(null);
-    } catch (error) {
-      console.error("Failed to update user", error);
+    } catch {
       alert("Update failed");
     }
   };
 
-  const handleCancel = () => {
-    setEditingId(null);
-    setEditData({});
-  };
-
   const handleDelete = async (id: number) => {
-    if (window.confirm("Delete this user?")) {
-      try {
-        await deleteUser(id);
-        setUsers(users.filter(u => u.userId !== id));
-        setSelectedUserIds(selectedUserIds.filter(uid => uid !== id));
-      } catch (error) {
-        console.error(error);
-      }
-    }
+    if (!window.confirm("Delete this user?")) return;
+    await deleteUser(id);
+    setUsers((prev) => prev.filter((u) => u.userId !== id));
   };
 
-  const handleSelectAll = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.checked) {
-      const allVisibleIds = paginatedUsers.map(user => user.userId);
-      setSelectedUserIds(allVisibleIds);
-    } else {
-      setSelectedUserIds([]);
-    }
-  };
-
-  const handleSelectOne = (userId: number) => {
-    if (selectedUserIds.includes(userId)) {
-      setSelectedUserIds(selectedUserIds.filter(id => id !== userId));
-    } else {
-      setSelectedUserIds([...selectedUserIds, userId]);
-    }
+  const handleNotifyOffline = async () => {
+    if (!window.confirm("Send email to all offline users?")) return;
+    const res: NotifyOfflineResponse = await sendOfflineEmail();
+    alert(res.message);
   };
 
   const sortedUsers = [...users].sort((a, b) => a.userId - b.userId);
-  const filteredUsers = sortedUsers.filter(user =>
-    user.username?.toLowerCase().includes(searchTerm.toLowerCase())
+
+  const filteredUsers = sortedUsers.filter((u) =>
+    u.username?.toLowerCase().includes(searchTerm.toLowerCase())
   );
+
   const paginatedUsers = filteredUsers.slice(
     (currentPage - 1) * ROWS_PER_PAGE,
     currentPage * ROWS_PER_PAGE
   );
-  const totalPages = Math.ceil(filteredUsers.length / ROWS_PER_PAGE);
 
-  const allChecked = paginatedUsers.every(user => selectedUserIds.includes(user.userId));
+  // const allChecked =
+  //   paginatedUsers.length > 0 &&
+  //   paginatedUsers.every((u) =>
+  //     selectedUserIds.includes(u.userId)
+  //   );
 
   return (
     <div className="user-management">
       <div className="topbar">
         <h2>User Management</h2>
+
         <div className="topbar-right">
           <div className="search-box">
             <FaSearch />
             <input
-              type="text"
               placeholder="Search here..."
               value={searchTerm}
-              onChange={e => setSearchTerm(e.target.value)}
+              onChange={(e) => setSearchTerm(e.target.value)}
             />
           </div>
-          <button className="add-user-btn" onClick={() => navigate('/users/add')}>
+
+          <button onClick={() => navigate("/users/add")}>
             <FaPlus /> Add User
+          </button>
+
+          <button onClick={handleNotifyOffline}>
+            Notify Offline
           </button>
         </div>
       </div>
@@ -127,13 +337,6 @@ const UserManagement = () => {
       <table className="user-table">
         <thead>
           <tr>
-            <th>
-              <input
-                type="checkbox"
-                checked={allChecked}
-                onChange={handleSelectAll}
-              />
-            </th>
             <th>User ID</th>
             <th>Username</th>
             <th>Role</th>
@@ -141,90 +344,118 @@ const UserManagement = () => {
             <th>Actions</th>
           </tr>
         </thead>
+
         <tbody>
-          {paginatedUsers.map(user => (
+          {paginatedUsers.map((user) => (
             <tr key={user.userId}>
-              <td>
-                <input
-                  type="checkbox"
-                  checked={selectedUserIds.includes(user.userId)}
-                  onChange={() => handleSelectOne(user.userId)}
-                />
-              </td>
               <td>{user.userId}</td>
+
               <td>
+                <span
+                  style={{
+                    color: onlineUsers.includes(user.userId)
+                      ? "green"
+                      : "gray",
+                    marginRight: 8,
+                  }}
+                >
+                  ●
+                </span>
+
                 {editingId === user.userId ? (
                   <input
                     name="username"
-                    value={editData.username || ''}
+                    value={editData.username || ""}
                     onChange={handleEditChange}
                   />
                 ) : (
                   user.username
                 )}
               </td>
+
               <td>
                 {editingId === user.userId ? (
                   <input
                     name="role"
-                    value={typeof editData.role === 'string' ? editData.role : editData.role?.role || ''}
+                   value={
+  typeof editData.role === "string"
+    ? editData.role
+    : editData.role?.role || ""
+}
+
                     onChange={handleEditChange}
                   />
+                ) : typeof user.role === "string" ? (
+                  user.role
                 ) : (
-                  typeof user.role === 'string' ? user.role : user.role?.role
+                  user.role?.role
                 )}
               </td>
+
+              <td>
+                {teams.find(
+                  (t) => t.id === Number(user.project)
+                )?.teamName || user.project}
+              </td>
+
               <td>
                 {editingId === user.userId ? (
-                  <input
-                    name="project"
-                    value={editData.project || ''}
-                    onChange={handleEditChange}
-                  />
+                  <button
+                    onClick={() =>
+                      handleSave(user.userId)
+                    }
+                  >
+                    Save
+                  </button>
                 ) : (
-                  user.project
+                  <button
+                    onClick={() =>
+                      handleEditClick(user)
+                    }
+                  >
+                    <FaPen />
+                  </button>
                 )}
-              </td>
-              <td className="action-buttons">
-                {editingId === user.userId ? (
-                  <>
-                    <button className="btn-icon save-btn" onClick={() => handleSave(user.userId)}>
-                      <FaCheck />
-                    </button>
-                    <button className="btn-icon cancel-btn" onClick={handleCancel}>
-                      <FaTimes />
-                    </button>
-                  </>
-                ) : (
-                  <>
-                    <button className="btn-icon icon-edit" onClick={() => handleEditClick(user)}>
-                      <FaPen />
-                    </button>
-                    <button className="btn-icon icon-delete" onClick={() => handleDelete(user.userId)}>
-                      <FaTrash />
-                    </button>
-                  </>
-                )}
+
+                <button
+                  onClick={() =>
+                    handleDelete(user.userId)
+                  }
+                >
+                  <FaTrash />
+                </button>
               </td>
             </tr>
           ))}
         </tbody>
       </table>
 
-      <div className="pagination">
-        <button disabled={currentPage === 1} onClick={() => setCurrentPage(1)}>{'<<'}</button>
-        <button disabled={currentPage === 1} onClick={() => setCurrentPage(currentPage - 1)}>{'<'}</button>
-        {[...Array(totalPages)].map((_, i) => (
-          <button
-            key={i + 1}
-            className={currentPage === i + 1 ? 'active' : ''}
-            onClick={() => setCurrentPage(i + 1)}
-          >
-            {i + 1}
-          </button>
-        ))}
-        <button disabled={currentPage === totalPages} onClick={() => setCurrentPage(currentPage + 1)}>{'>'}</button>
-        <button disabled={currentPage === totalPages} onClick={() => setCurrentPage(totalPages)}>{'>>'}</button>
+      {/* Simple Pagination */}
+      <div style={{ marginTop: 20 }}>
+        <button
+          disabled={currentPage === 1}
+          onClick={() =>
+            setCurrentPage((p) => p - 1)
+          }
+        >
+          Previous
+        </button>
+
+        <span style={{ margin: "0 10px" }}>
+          Page {currentPage}
+        </span>
+
+        <button
+          disabled={
+            currentPage * ROWS_PER_PAGE >=
+            filteredUsers.length
+          }
+          onClick={() =>
+            setCurrentPage((p) => p + 1)
+          }
+        >
+          Next
+        </button>
       </div>
     </div>
   );

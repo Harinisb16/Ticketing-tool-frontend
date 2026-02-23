@@ -178,10 +178,11 @@ const { addNotification } = useNotification();
           <input name="ownedby" value={formData.ownedby} onChange={handleChange} required />
         </label> */}
         <label>Start Date:
-          <input type="date" name="startdate" value={formData.startdate} onChange={handleChange} required />
+          <input type="date" name="startdate" value={formData.startdate}    min={new Date().toISOString().split("T")[0]} onChange={handleChange} required />
         </label>
-        <label>End Date:
-          <input type="date" name="enddate" value={formData.enddate} onChange={handleChange} required />
+        <label>End Date:sss
+          <input type="date" name="enddate" min={formData.startdate}
+          value={formData.enddate} onChange={handleChange} required />
         </label>
         
 <label>Reporting Manager:</label>

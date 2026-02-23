@@ -330,6 +330,7 @@ useEffect(() => {
     <button
       key={index + 1}
       onClick={() => setCurrentPage(index + 1)}
+      
       className={currentPage === index + 1 ? "active" : ""}
     >
       {index + 1}

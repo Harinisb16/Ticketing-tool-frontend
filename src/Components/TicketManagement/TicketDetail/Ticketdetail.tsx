@@ -66,7 +66,8 @@ const [childRemovedFiles, setChildRemovedFiles] = useState<{ [key: string]: stri
     const user = getUserInfo(); 
 const canEdit = React.useMemo(() => {
   if (!ticket || !user) return false;
-  if (user.role === "Admin") return true;
+  if (user?.user.role === "Admin")
+ return true;
 
   const team = teams.find(
     t => t.teamName?.trim().toLowerCase() === ticket.teamname?.trim().toLowerCase()
@@ -80,7 +81,9 @@ const canEdit = React.useMemo(() => {
   console.log("Team users full objects:", team.users);
   console.log("Current user:", user);
 
-const isMember = team.users?.some(u => u.userId === user.userId || u.username === user.username);
+const isMember = team.users?.some(u => u.userId === user?.user.userId
+ || u.username === user?.user.username
+);
 
   console.log("Is member?", isMember);
 
@@ -90,7 +93,8 @@ const isMember = team.users?.some(u => u.userId === user.userId || u.username ==
 
 const canEditChild = (child: Ticket) => {
   if (!child || !user) return false;
-  if (user.role === "Admin") return true;
+ if (user?.user.role === "Admin")
+ return true;
 
   const teamNameToCheck = child.teamname || ticket?.teamname;
   if (!teamNameToCheck) return false;
@@ -102,9 +106,12 @@ const canEditChild = (child: Ticket) => {
   if (!team) return false;
 
   console.log(`Team members for child ticket ${child.id}:`, team.users.map(u => u.username));
-  console.log("Current user:", user.username, user.userId);
+  console.log("Current user:", user?.user.username
+, user?.user.userId
+);
 
-  const isMember = team.users?.some(u => Number(u.userId) === Number(user.userId));
+  const isMember = team.users?.some(u => Number(u.userId) === Number(user?.user.userId
+));
   console.log("Is member?", isMember);
 
   return !!isMember;
@@ -115,22 +122,22 @@ const canEditChild = (child: Ticket) => {
 
 
 
-const [editData, setEditData] = useState<Ticket>({
-  id: undefined,
-  title: "",
-  description: "",
-  type: "Task",
-  priority: "Medium",
-  status: "Open",
-  sprint: "",
-  startdate: "",
-  enddate: "",
-  comments: "",
-  teamname:"",
-  ownedby: "",
-  reportingmanager: "",
-  attachments: [], 
-});
+// const [editData, setEditData] = useState<Ticket>({
+//   id: undefined,
+//   title: "",
+//   description: "",
+//   type: "Task",
+//   priority: "Medium",
+//   status: "Open",
+//   sprint: "",
+//   startdate: "",
+//   enddate: "",
+//   comments: "",
+//   teamname:"",
+//   ownedby: "",
+//   reportingmanager: "",
+//   attachments: [], 
+// });
   // fetch sprints
 
   useEffect(() => {
@@ -187,11 +194,7 @@ useEffect(() => {
   };
 
   /** ------------ Parent File Handling ------------ **/
-const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-  const files = e.target.files;
-  if (!files) return;
-  setNewAttachments((prev) => [...prev, ...[...files]]);
-};
+
 const formatDate = (dateStr: string | Date) => {
   if (!dateStr) return "";
   const date = new Date(dateStr);
@@ -201,13 +204,6 @@ const formatDate = (dateStr: string | Date) => {
   return `${day}/${month}/${year}`;
 };
 
-  const removeNewAttachment = (index: number) => {
-    setNewAttachments((prev) => prev.filter((_, i) => i !== index));
-  };
-
-  const removeExistingAttachment = (filePath: string) => {
-    setRemovedAttachments((prev) => [...prev, filePath]);
-  };
 
   /** ------------ Child File Handling ------------ **/
 const handleChildAttachmentChange = (childId: number, files: FileList | null) => {
@@ -222,23 +218,7 @@ const handleChildAttachmentChange = (childId: number, files: FileList | null) =>
 };
 
 
-// Remove new child attachment
-const handleRemoveChildAttachment = (childId: number, index: number) => {
-  const key = childId.toString();
-  setChildNewFiles((prev) => ({
-    ...prev,
-    [key]: (prev[key] || []).filter((_, i) => i !== index),
-  }));
-};
 
-// Remove existing child attachment
-const removeChildExistingAttachment = (childId: number, filePath: string) => {
-  const key = childId.toString();
-  setChildRemovedFiles((prev) => ({
-    ...prev,
-    [key]: [...(prev[key] || []), filePath],
-  }));
-};
   /** ------------ Save ------------ **/
   const saveParentUpdate = async () => {
     if (!ticket || !editing?.parent) return;
@@ -360,7 +340,7 @@ const saveChildUpdate = async () => {
 
   /** ------------ Render Helpers ------------ **/
 const renderEditableField = (
-  label: string,
+     _label: string,
   value: string | null | undefined,
   fieldKey: EditableTicketField,
   isSelect = false,
@@ -452,17 +432,45 @@ const renderChildField = (
       <div className="badges">
         <label>Status:</label>
 <span className={`badge status ${ticket.status.toLowerCase().replace(" ", "-")}`}>
-  {renderEditableField("Status", ticket.status, "status", true, statuses)}
+  {/* {renderEditableField("Status", ticket.status, "status", true, statuses)} */}
+{  renderEditableField(
+  "Status",         // label
+  ticket.status,    // value
+  "status",         // fieldKey (must be from EditableTicketField)
+  true,             // isSelect
+  ["Open", "In Progress", "Closed"] // options
+)}
 </span>
 
         <label>Priority:</label>
-        {renderEditableField("Priority", ticket.priority, "priority", true, priorities)}
+        {/* {renderEditableField("Priority", ticket.priority, "priority", true, priorities)} */}
+        {renderEditableField(
+  "Priority",
+  ticket.priority,
+  "priority",
+  true,
+  ["Low", "Medium", "High", "Critical"]
+)}
         <label>Type:</label>
-        {renderEditableField("Type", ticket.type, "type", true, ticketTypes)}
+        {/* {renderEditableField("Type", ticket.type, "type", true, ticketTypes)} */}
+        {renderEditableField(
+  "Type",
+  ticket.type,
+  "type",
+  true,
+  ["Bug", "Task", "Story", "Feature", "Epic"]
+)}
       </div>
 
       <div className="ticket-body">
-        <p><strong>Description:</strong> {renderEditableField("Description", ticket.description, "description")}</p>
+        <p><strong>Description:</strong>
+         {/* {renderEditableField("Description", ticket.description, "description")} */}
+         {renderEditableField(
+  "Description",
+  ticket.description,
+  "description"
+)}
+         </p>
      <p>
   <strong>Sprint:</strong>{" "}
   {(() => {
@@ -567,7 +575,7 @@ const renderChildField = (
     .concat(newAttachments) 
     .map((fileOrName, idx) => {
       const fileName = typeof fileOrName === "string" ? fileOrName.split("/").pop() : fileOrName.name;
-      const fileUrl = typeof fileOrName === "string" ? `http://localhost:5000/uploads/${fileOrName}` : "#";
+      // const fileUrl = typeof fileOrName === "string" ? `http://localhost:5000/uploads/${fileOrName}` : "#";
 
       return (
         <div className="attach-item-outerbox" key={idx}>

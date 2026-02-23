@@ -1,10 +1,6 @@
 import type { User } from "../Components/UserManagement/UserMangement.service";
 import type { Project } from "./project.model";
 
-
-
-
-
 export interface TeamFormInputs {
   id: number;
   teamName: string;
@@ -26,9 +22,6 @@ export interface TeamFormInputs {
     projectName: string;
     description: string;
   };
-
-
-
 }
 
 export interface TeamForm {
@@ -38,9 +31,6 @@ export interface TeamForm {
   project: Project; 
   users: User[];
 }
-
-
-
 
 export interface TeamUser {
   id: number;

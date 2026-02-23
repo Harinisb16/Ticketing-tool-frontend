@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import "./TeamDashboard.scss";
+import "./Teamdashboard.scss";
 import { projectService } from "../../ProjectManagement/ProjectMangement.service";
 import { fetchUsers } from "../../UserManagement/UserMangement.service";
 import { useNotification } from "../../../Context/NotificationContext";
@@ -184,7 +184,7 @@ const handleSubmit = async (e: React.FormEvent) => {
   </button>
 )}
 
-
+  
 
 
       {/* Teams */}
@@ -195,7 +195,7 @@ const handleSubmit = async (e: React.FormEvent) => {
       </div>
    <div className="team-list">
   {teams.map((team, index) => (
-    <div className="team-card" key={index}>
+    <div className="team-card" key={index}  onClick={() => navigate(`/teamdetail/${team.id}`)}>
       <div className="team-icon">
          <MdGroups size={24} color="#555" />
       </div>

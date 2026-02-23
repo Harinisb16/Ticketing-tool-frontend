@@ -1,10 +1,10 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import './SidebarLayout.scss';
 import { NavLink } from 'react-router-dom';
 import {
-  BsGrid1X2Fill, BsPeopleFill, BsPersonLinesFill, BsCloudUpload,
-  BsClipboardData, BsListUl, BsPersonGear, BsCardChecklist, BsKanban,
-  BsBellFill, BsBoxArrowInRight, BsPersonPlus, BsKey, BsQrCode, BsGearFill,
+  BsGrid1X2Fill, BsPeopleFill, 
+  BsClipboardData, BsListUl, BsCardChecklist, BsKanban,
+  BsBoxArrowInRight, BsPersonPlus, BsKey, BsQrCode, BsGearFill,
   BsChevronDown, BsChevronUp
 } from 'react-icons/bs';
 import titleLogo from '../assets/titlelogo.png';
@@ -15,7 +15,8 @@ const SidebarLayout = () => {
   const [showSprintSubMenu, setShowSprintSubMenu] = useState(false);
   const [showticketSubMenu, setShowticketSubMenu] = useState(false);
   const [showProjectSubMenu, setShowProjectSubMenu] = useState(false);
-  const [searchTerm, setSearchTerm] = useState('');
+  const [
+    searchTerm, setSearchTerm] = useState('');
 
   useEffect(() => {
     const hasSearch = searchTerm.length > 0;
@@ -54,11 +55,17 @@ const SidebarLayout = () => {
           {/* User Management */}
           {(searchTerm === '' || searchTerm.includes('user')) && (
             <>
-              <li onClick={() => setShowUserSubMenu(!showUserSubMenu)} className="submenu-toggle">
-                <span>
-                  <BsPeopleFill /> User Management {showUserSubMenu ? <BsChevronUp /> : <BsChevronDown />}
-                </span>
-              </li>
+            <li className="submenu-toggle">
+  <NavLink
+    to="/user/list"
+    className={({ isActive }) => (isActive ? "active" : "")}
+    onClick={() => setShowUserSubMenu(true)}
+  >
+    <BsPeopleFill /> User Management
+  </NavLink>
+</li>
+
+
               {showUserSubMenu && (
                 <ul className="submenu">
                   {"user list".includes(searchTerm) && (
@@ -90,11 +97,16 @@ const SidebarLayout = () => {
           {/* Team Management */}
           {(searchTerm === '' || searchTerm.includes('team')) && (
             <>
-              <li onClick={() => setShowTeamSubMenu(!showTeamSubMenu)} className="submenu-toggle">
-                <span>
-                  <BsPeopleFill /> Team Management {showTeamSubMenu ? <BsChevronUp /> : <BsChevronDown />}
-                </span>
-              </li>
+            <li className="submenu-toggle">
+  <NavLink
+    to="/team/list"
+    className={({ isActive }) => (isActive ? "active" : "")}
+    onClick={() => setShowTeamSubMenu(true)}
+  >
+    <BsPeopleFill /> Team Management
+  </NavLink>
+</li>
+
               {showTeamSubMenu && (
                 <ul className="submenu">
                   {"team list".includes(searchTerm) && (
@@ -140,6 +152,7 @@ const SidebarLayout = () => {
                         <BsKanban /> Sprint Details
                       </NavLink>
                     </li>
+                    
                   )}
                   {/* {"sprint board".includes(searchTerm) && (
                     <li>
@@ -185,11 +198,16 @@ const SidebarLayout = () => {
           {/* Project Management */}
           {(searchTerm === '' || searchTerm.includes('project')) && (
             <>
-              <li onClick={() => setShowProjectSubMenu(!showProjectSubMenu)} className="submenu-toggle">
-                <span>
-                  <BsClipboardData /> Project Management {showProjectSubMenu ? <BsChevronUp /> : <BsChevronDown />}
-                </span>
-              </li>
+              <li className="submenu-toggle">
+  <NavLink
+    to="/project"
+    className={({ isActive }) => (isActive ? "active" : "")}
+    onClick={() => setShowProjectSubMenu(true)}
+  >
+    <BsClipboardData /> Project Management
+  </NavLink>
+</li>
+
               {showProjectSubMenu && (
                 <ul className="submenu">
                   {"project list".includes(searchTerm) && (
@@ -217,9 +235,10 @@ const SidebarLayout = () => {
         <ul>
           {"login".includes(searchTerm) && (
             <li>
-            <NavLink to="/chat" className={({ isActive }) => (isActive ? 'active' : '')}>
-              <BsBoxArrowInRight /> Chat Application
-            </NavLink>
+            <NavLink to="/dashboard/chat" className={({ isActive }) => (isActive ? 'active' : '')}>
+  <BsBoxArrowInRight /> Chat Application
+</NavLink>
+
           </li>
           )}
           {"sign up".includes(searchTerm) && (

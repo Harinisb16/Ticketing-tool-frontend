@@ -1,10 +1,4 @@
-import {
 
-  FaEllipsisH,
-  FaLink,
-  FaPaperclip,
-  FaPlus,
-} from "react-icons/fa";
 import "./Addeditform.scss";
 import { useEffect, useState, useRef } from "react";
 import { getAllSprints } from "../SprintManagement/SprintMangement.service";
@@ -15,11 +9,11 @@ import { fetchUsers, type User } from "../UserManagement/UserMangement.service";
 import FroalaEditor from "react-froala-wysiwyg";
 import ticketService from "./TicketManagement.service";
 import type { Ticket } from "../../Model/ticket.model";
-import { useNavigate } from "react-router-dom";
-import TaskBoard from "../TicketManagementdashboard.tsx/Ticketdashboard";
+
+
 import { teamService } from "../TeamManagement/TeamManagement.service";
 import type { TeamFormInputs } from "../../Model/team.model";
-import type { Key } from "lucide-react";
+
 
 interface AssigneeOption {
   value: string | number;
@@ -28,7 +22,7 @@ interface AssigneeOption {
 }
 
 const TicketEditModel = () => {
-  const navigate = useNavigate();
+
   const [teams, setTeams] = useState<TeamFormInputs[]>([]);
   // States
   const [sprints, setSprints] = useState<SprintFormData[]>([]);
@@ -38,11 +32,11 @@ const TicketEditModel = () => {
   const [file, setFile] = useState<File | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [isDirty, setIsDirty] = useState(false);
-  const [isEdited, setIsEdited] = useState(false);
-  const [showTaskBoard, setShowTaskBoard] = useState(false);
+  const [, setIsEdited] = useState(false);
+
   // Separate state for Link button image file
-  const [linkFile, setLinkFile] = useState<File | null>(null);
-  const linkFileInputRef = useRef<HTMLInputElement>(null);
+  const [linkFile, ] = useState<File | null>(null);
+
 // interface TicketCardProps {
 //   ticket: Ticket;
 // }
@@ -112,9 +106,6 @@ getAlluser();
     }
   };
 
-  const handleCreateChildClick = (parentId: number) => {
-    navigate(`/childticket/add/${parentId}`);
-  };
 
   const handleDragOver = (e: React.DragEvent<HTMLDivElement>) => {
     e.preventDefault();
@@ -265,19 +256,8 @@ const handleSubmit = async () => {
     }
   };
 
-  // Handle image file selected for the Link button
-  const handleLinkFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const selectedFile = e.target.files?.[0] || null;
-    if (selectedFile) {
-      setLinkFile(selectedFile);
-      setIsDirty(true);
-    }
-  };
 
-  // Trigger hidden file input click for Link button
-  const handleLinkButtonClick = () => {
-    linkFileInputRef.current?.click();
-  };
+
 
   return (
     <div className="ticket-modal">
@@ -470,6 +450,7 @@ const handleSubmit = async () => {
                 value={formData.startdate || ""}
                 onChange={(e) => handleFieldChange("startdate", e.target.value)}
                 onBlur={() => setEditField(null)}
+                   min={new Date().toISOString().split("T")[0]}
                 autoFocus
               />
             ) : (
@@ -485,6 +466,7 @@ const handleSubmit = async () => {
                 value={formData.enddate || ""}
                 onChange={(e) => handleFieldChange("enddate", e.target.value)}
                 onBlur={() => setEditField(null)}
+                min={formData.startdate}
                 autoFocus
               />
             ) : (
@@ -510,7 +492,7 @@ const handleSubmit = async () => {
 >
   <option value="">-- Select Reporting Manager --</option>
   {user
-    .filter((u) => typeof u.role !== "string" && u.role?.id === 1) // safe check
+    .filter((u) => typeof u.role !== "string" && u.role?.id === 1) 
     .map((u) => (
       <option key={u.userId} value={u.username}>
         {u.username}

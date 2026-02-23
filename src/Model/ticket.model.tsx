@@ -1,5 +1,3 @@
-import type { TeamFormInputs } from "./team.model";
-
 export interface Ticket {
   id?: number | string;
   title: string;
@@ -15,23 +13,16 @@ export interface Ticket {
   ownedby: string;
   reportingmanager: string;
   attachments?: (File | string)[];
-
-   linkAttachmentUrl?: string;
+  linkAttachmentUrl?: string;
   childTickets?: Ticket[];
-  
+  }
 
-  //  teams: TeamFormInputs[];
-}
 export interface Ticketdrag {
   id: number;
   title: string;
   description: string;
   status: 'Open' | 'In Progress' | 'Closed';
 }
-
-
-
-
 
 export interface Tickets {
   id?: number;

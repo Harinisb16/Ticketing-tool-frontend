@@ -2,8 +2,8 @@
 import React, { useEffect, useState } from 'react';
 import './TicketManagement.scss';
 import {
-  FaChevronDown, FaChevronRight, FaPlay, FaPlus,
-  FaSearch, FaEdit, FaTrash, FaCheck, FaTimes,
+  FaChevronDown, FaChevronRight, FaPlay, 
+  FaSearch,  FaTrash, 
   FaChild,
   FaProjectDiagram,
   FaRunning,
@@ -12,7 +12,7 @@ import {
 import type { Ticket } from '../../Model/ticket.model';
 import { ticketService } from './TicketManagement.service';
 import { Link, useNavigate } from 'react-router-dom';
-import { MdGroups } from 'react-icons/md';
+
 import type { SprintFormData } from '../../Model/sprint.model';
 import { getAllSprints } from '../SprintManagement/SprintMangement.service';
 import { fetchUsers, type User } from '../UserManagement/UserMangement.service';
@@ -27,7 +27,7 @@ const TicketDashboard = () => {
   const [rotatingTickets, setRotatingTickets] = useState<Record<string|number, boolean>>({});
 const [isEditModalOpen, setIsEditModalOpen] = useState(false);
 const [isChildEditModalOpen, setIsChildEditModalOpen] = useState(false);
-  const [isPlaying, setIsPlaying] = useState(false);
+
   const [tickets, setTickets] = useState<Ticket[]>([]);
   // const [editingId, setEditingId] = useState<number | null>(null);
   const [editingId, setEditingId] = useState<string | number | null>(null);
@@ -41,7 +41,7 @@ const [isChildEditModalOpen, setIsChildEditModalOpen] = useState(false);
   const [expandedTickets, setExpandedTickets] = useState<Record<string | number, boolean>>({});
 const [childTickets, setChildTickets] = useState<Record<string | number, Ticket[]>>({});
 
-  const [selectedTicket, setSelectedTicket] = useState<Ticket | null>(null);
+
 const [isEditing, setIsEditing] = useState(false);
 const ticketTypes = ["Bug", "Task", "Story", "Feature", "Epic"];
 const priorities = ["Low", "Medium", "High", "Critical"];
@@ -95,15 +95,15 @@ const [editField, setEditField] = useState({
   ownedby: false,
 });
 
-const [formData, setFormData] = useState<SprintFormData>({
-  sprintname: "",
-  project: "",
-  startdate: "",
-  enddate: "",
-  team: "",
-  status: "Planned",
-  goal: "",
-});
+// const [formData, setFormData] = useState<SprintFormData>({
+//   sprintname: "",
+//   project: "",
+//   startdate: "",
+//   enddate: "",
+//   team: "",
+//   status: "Planned",
+//   goal: "",
+// });
 const resetEditFields = () => {
   setEditField({
     title: false,
@@ -202,13 +202,7 @@ const handleEditClick = (ticket: Ticket) => {
 //   const { name, value } = e.target;
 //   setEditData(prev => ({ ...prev, [name]: value }));
 // };
-const openEditModal = (ticketFromBackend: any) => {
-  setEditData({
-    ...ticketFromBackend,
-    attachments: ticketFromBackend.attachments || [],  // Map plural here
-  });
-  setIsEditModalOpen(true);
-};
+
 
 // const handleEditChange = (
 //   e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>

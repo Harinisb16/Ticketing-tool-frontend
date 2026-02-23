@@ -82,26 +82,32 @@ const TaskBoard: React.FC = () => {
     fetchTickets();
   }, []);
 
-  const onDragEnd = async (result: DropResult) => {
-    const { destination, source, draggableId } = result;
-    if (!destination || destination.droppableId === source.droppableId) return;
+const onDragEnd = async (result: DropResult) => {
+  const { destination, source, draggableId } = result;
+  if (!destination || destination.droppableId === source.droppableId) return;
 
-    const ticketId = parseInt(draggableId, 10);
-    const movedTicket = tickets.find(ticket => Number(ticket.id) === ticketId);
-    if (!movedTicket) return;
+  const ticketId = parseInt(draggableId, 10);
+  const movedTicket = tickets.find(ticket => Number(ticket.id) === ticketId);
+  if (!movedTicket) return;
 
-    const newStatus = statusMap[destination.droppableId];
-    const updatedTicket: Ticket = { ...movedTicket, status: newStatus };
+  const oldStatus = movedTicket.status;
+  const newStatus = statusMap[destination.droppableId];
 
-    // Update locally
-    const updatedTickets = tickets.map(ticket =>
-      Number(ticket.id) === ticketId ? updatedTicket : ticket
-    );
-    setTickets(updatedTickets);
+  console.log(`Ticket ID ${ticketId} status changed from '${oldStatus}' to '${newStatus}'`);
 
-    // Persist update
-    await ticketService.updateTicket(Number(movedTicket.id), { status: newStatus });
-  };
+  const updatedTicket: Ticket = { ...movedTicket, status: newStatus };
+
+  // Update locally
+  const updatedTickets = tickets.map(ticket =>
+    Number(ticket.id) === ticketId ? updatedTicket : ticket
+  );
+  setTickets(updatedTickets);
+
+  // Persist update
+  await ticketService.updateTicket(Number(movedTicket.id), { status: newStatus });
+};
+
+
 
   const statuses = [
     { id: 'planned', title: 'Planned Tasks' },
@@ -162,6 +168,7 @@ const TaskBoard: React.FC = () => {
                             ref={provided.innerRef}
                             {...provided.draggableProps}
                             {...provided.dragHandleProps}
+                            
                           >
                             <TicketCard ticket={ticket} />
                           </div>
@@ -177,6 +184,7 @@ const TaskBoard: React.FC = () => {
 
       </div>
     </DragDropContext>
+
   );
 };
 

@@ -5,39 +5,60 @@ import EmailInput from "../../Components/Common/EmailInput";
 import PasswordInput from "../../Components/Common/PasswordInput";
 import { login, saveUserInfo } from "./login.service";
 import "./login.scss";
-
+console.log("ssssssssss")
 const LoginPage = () => {
+  
   const [step, setStep] = useState<"EMAIL" | "PASSWORD">("EMAIL");
   const [email, setEmail] = useState<string>("");
-  const [role] = useState<string>("user"); // hardcoded for now
   const navigate = useNavigate();
 
+  // Move to password step after entering email
   const handleEmailNext = (emailValue: string) => {
     setEmail(emailValue);
     setStep("PASSWORD");
   };
-
- const handlePasswordLogin = async (passwordValue: string) => {
+ 
+  // Login using password
+  const handlePasswordLogin = async (passwordValue: string) => {
+   
+      //  navigate("/dashboard");
     const credentials: LoginRequest = {
       email,
-      password: passwordValue
+      password: passwordValue,
     };
 
     try {
+        console.log("LOGIN START");
       const response = await login(credentials);
+        console.log("LOGIN RESPONSE ", response);
+      console.log(response)
+      console.log("hhhhh")
 
       if (response?.token) {
-        // Save only what you need for ticket filtering
-        localStorage.setItem("user", JSON.stringify({
-          username: response.username,
-          role: response.role,
-          userId: response.userId
-        }));
+        console.log("working....s")
+        
+        // Save essential info in localStorage
+       localStorage.setItem(
+  "user",
+  JSON.stringify({
+    token: response.token,
+    userId: response.user.userId,
+    username: response.user.username,
+    role: response.user.role,
+  })
+);
 
-        // Optional: save full info for other usage
+        localStorage.setItem("token", response.token);
+
+        // Save full info if needed
         saveUserInfo(response);
 
-        navigate("/dashboard");
+        // Dispatch event to update authentication state in App
+        window.dispatchEvent(new Event("auth-change"));
+
+        // Navigate to dashboard
+         navigate("/dashboard");
+       
       } else {
         alert("Invalid login response.");
       }
@@ -49,7 +70,7 @@ const LoginPage = () => {
   return (
     <div className="login-bg">
       <div className="overlay" />
-      <div>
+      <div className="login-container">
         {step === "EMAIL" && <EmailInput onNext={handleEmailNext} />}
         {step === "PASSWORD" && (
           <PasswordInput email={email} onLogin={handlePasswordLogin} />

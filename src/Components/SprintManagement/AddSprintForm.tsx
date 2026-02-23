@@ -9,7 +9,6 @@ import { projectService } from "../ProjectManagement/ProjectMangement.service";
 import type { TeamFormInputs } from "../../Model/team.model";
 import { teamService } from "../TeamManagement/TeamManagement.service";
 
-
 const CreateSprintForm = () => {
   const navigate = useNavigate();
   const [project,setProjects]=useState<Project[]>([]);
@@ -28,19 +27,21 @@ const [formData, setFormData] = useState<SprintFormData>({
   goal: "",
 });
 
-
 const handleChange = (
   e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>
 ) => {
   const { name, value } = e.target;
 
-  // Update form data
   setFormData(prev => ({
     ...prev,
     [name]: value,
   }));
 
-  // If the field being changed is 'team', check for conflicts
+  if (name === "sprintname" && sprintNameError) {
+    setSprintNameError(null);
+  }
+
+  // Existing team conflict check code...
   if (name === "team") {
     const selectedTeam = value;
     const conflictingSprint = sprints.find(
@@ -48,7 +49,7 @@ const handleChange = (
     );
 
     if (conflictingSprint) {
-      setTeamConflictWarning(`⚠️ This team is already assigned to another project (ID: ${conflictingSprint.project}). If you proceed, this will override the previous assignment.`);
+      setTeamConflictWarning(` This team is already assigned to another project (ID: ${conflictingSprint.project}). If you proceed, this will override the previous assignment.`);
     } else {
       setTeamConflictWarning(null); // No conflict
     }
@@ -66,11 +67,44 @@ const handleChange = (
   //     alert("Failed to create sprint");
   //   }
   // };
+  
 const [pendingSubmission, setPendingSubmission] = useState(false);
+
+// const handleSubmit = async (e: React.FormEvent) => {
+//   e.preventDefault();
+
+//   const existingAssignment = sprints.find(
+//     (s) => s.team === formData.team && s.project !== formData.project
+//   );
+
+//   if (existingAssignment) {
+//     setConflictProjectId(existingAssignment.project);
+//     setShowConflictModal(true);
+//     setPendingSubmission(true);
+//     return;
+//   }
+
+//   await submitSprint();
+// };
+
+const [sprintNameError, setSprintNameError] = useState<string | null>(null);
 
 const handleSubmit = async (e: React.FormEvent) => {
   e.preventDefault();
 
+  // Check for sprint name uniqueness (case-insensitive)
+  const sprintNameExists = sprints.some(
+    (s) => s.sprintname.trim().toLowerCase() === formData.sprintname.trim().toLowerCase()
+  );
+
+  if (sprintNameExists) {
+    setSprintNameError("This sprint name already exists. Please choose another.");
+    return; // Stop submission
+  } else {
+    setSprintNameError(null);
+  }
+
+  // Existing conflict check for team assignment
   const existingAssignment = sprints.find(
     (s) => s.team === formData.team && s.project !== formData.project
   );
@@ -84,6 +118,9 @@ const handleSubmit = async (e: React.FormEvent) => {
 
   await submitSprint();
 };
+
+
+
 
 const handleConfirmOverwrite = async () => {
   setShowConflictModal(false);
@@ -152,7 +189,7 @@ useEffect(()=>{
     <div className="create-sprint-form">
       <h3>Create Sprint</h3>
       <form onSubmit={handleSubmit}>
-        <div className="form-group">
+        {/* <div className="form-group">
           <label>Sprint Name <span className="required">*</span></label>
           <input className="place"
             name="sprintname"
@@ -161,7 +198,21 @@ useEffect(()=>{
             placeholder ="Enter sprint name"
             required
           />
-        </div>
+        </div> */}
+
+        <div className="form-group">
+  <label>Sprint Name <span className="required">*</span></label>
+  <input
+    className="place"
+    name="sprintname"
+    value={formData.sprintname}
+    onChange={handleChange}
+    placeholder="Enter sprint name"
+    required
+  />
+  {sprintNameError && <span className="field-error">{sprintNameError}</span>}
+</div>
+
 
         <div className="form-group">
           <label>Project</label>
@@ -188,6 +239,7 @@ useEffect(()=>{
             name="startdate"
             value={formData.startdate}
             onChange={handleChange}
+   min={new Date().toISOString().split("T")[0]}
             required
           />
         </div>
@@ -199,6 +251,8 @@ useEffect(()=>{
             name="enddate"
             value={formData.enddate}
             onChange={handleChange}
+            min={formData.startdate}
+
             required
           />
         </div>
@@ -245,8 +299,8 @@ useEffect(()=>{
           <label>Status</label>
           <select name="status" value={formData.status} onChange={handleChange} required>
             <option value="Planned">Planned</option>
-            <option value="In Progress">In Progress</option>
-            <option value="Completed">Completed</option>
+            {/* <option value="In Progress">In Progress</option> */}
+            {/* <option value="Completed">Completed</option> */}
           </select>
         </div>
 

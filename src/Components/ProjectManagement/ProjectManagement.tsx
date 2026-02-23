@@ -1,20 +1,18 @@
 // ProjectManagement.tsx
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import "./ProjectManagement.scss";
 import { projectService } from "./ProjectMangement.service";
 import type { CreateProjectDto, Project, ProjectResponse } from "../../Model/project.model";
 import type { TeamFormInputs,  } from "../../Model/team.model";
 import { teamService } from "../TeamManagement/TeamManagement.service";
-
 import { useNavigate } from "react-router-dom";
-
 
 export const ProjectManagement = () => {
   const [project, setProject] = useState<Project[]>([]);
   const [showModel, setShowModel] = useState(false);
   // const [showProjectModel, setShowProjectModel] = useState(false);
-  const [selectedProject, setSelectedProject] = useState<Project | null>(null);
-  const [teams, setTeams] = useState<TeamFormInputs[]>([]);
+  const [, setSelectedProject] = useState<Project | null>(null);
+  const [, setTeams] = useState<TeamFormInputs[]>([]);
   const [newProject, setNewProject] = useState<CreateProjectDto>({
     projectName: "",
     description: ""
@@ -62,8 +60,6 @@ const navigate = useNavigate();
     }
   };
 
-
-
   return (
     <div className="project-management">
       {/* Header */}
@@ -87,9 +83,7 @@ const navigate = useNavigate();
             className="project-item"
             key={p.projectId}
         
-
             onClick={() => navigate(`/projectdetail/${p.projectId}`)}
-
           >
             <div className="project-type">{/* icon if needed */}</div>
             <div className="project-info">
@@ -133,8 +127,6 @@ const navigate = useNavigate();
           </div>
         </div>
       )}
-
-
     </div>
   );
 };

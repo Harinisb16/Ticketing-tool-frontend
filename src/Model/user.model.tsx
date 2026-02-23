@@ -4,7 +4,7 @@ export interface Role {
 }
 
 export interface User {
-  userId: number;
+  userId: number;   
   username: string;
   reportingManager: string;
   project: string;
@@ -13,13 +13,18 @@ export interface User {
     updatedAt: string;
 }
 
-
 export interface CreateUserInput {
-  role: any;
   username: string;
-  email: string;
-  project: string;
   roleId: number;
-     createdAt: string;
-    updatedAt: string;
+  email: string;
+  team: string;   // REQUIRED — this was missing
+  role: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface User {
+  id: string;
+  name: string;
+  avatar: string;
 }
